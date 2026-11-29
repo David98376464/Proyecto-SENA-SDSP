@@ -3,7 +3,12 @@ import {
     dbRoles,
     dbEspecialidades,
     dbEstadoUsuarios,
-    generarSiguienteId
+    dbProyectos,
+    dbAsignaciones,
+    dbTareas,
+    generarSiguienteId,
+    extraerRegistros,
+    obtenerRegistrosEnPapelera
 } from "./almacenMemoria";
 
 /**
@@ -36,6 +41,19 @@ const formatearUsuario = (usuario) => {
  */
 export const obtenerUsuarios = () => {
     return dbUsuarios.map((usuario) => formatearUsuario(usuario));
+};
+
+/**
+ * Retorna un usuario por su identificador (sin contraseña y con los nombres
+ * legibles de su rol, especialidad y estado).
+ *
+ * @param {string} id - Identificador del usuario (ej. "Usr_2").
+ * @returns {Object|null} Usuario formateado o null si no existe.
+ */
+export const obtenerUsuarioPorId = (id) => {
+    const usuario = dbUsuarios.find((u) => u.id === id);
+
+    return usuario ? formatearUsuario(usuario) : null;
 };
 
 /**
@@ -140,6 +158,8 @@ export const actualizarUsuario = (id, datos) => {
 
 /**
  * Elimina un usuario de la colección en memoria.
+ * No se puede eliminar si es supervisor de algún proyecto (activo o en la papelera).
+ * Al eliminarlo se quitan sus asignaciones a proyectos y sus tareas quedan sin responsable.
  *
  * @param {string} id - Identificador del usuario a eliminar.
  * @returns {Object} Resultado { exito, mensaje }.
@@ -152,6 +172,28 @@ export const eliminarUsuario = (id) => {
             mensaje: "Usuario no encontrado."
         };
     }
+
+    // Un supervisor responsable de proyectos no se puede eliminar
+    const esSupervisor =
+        dbProyectos.some((p) => p.supervisorId === id) ||
+        obtenerRegistrosEnPapelera("proyectos").some((p) => p.supervisorId === id);
+
+    if (esSupervisor) {
+        return {
+            exito: false,
+            mensaje: "No se puede eliminar: el usuario es supervisor de uno o más proyectos."
+        };
+    }
+
+    // Se quitan sus asignaciones a proyectos
+    extraerRegistros(dbAsignaciones, (a) => a.usuarioId === id);
+
+    // Sus tareas quedan sin responsable (se reemplaza cada tarea por una copia con empleadoId vacío)
+    dbTareas.forEach((tarea, posicion) => {
+        if (tarea.empleadoId === id) {
+            dbTareas[posicion] = { ...tarea, empleadoId: "" };
+        }
+    });
 
     dbUsuarios.splice(indice, 1);
 

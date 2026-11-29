@@ -1,168 +1,162 @@
 import {
-    dbTareas,
+    dbConsumibles,
+    dbUnidades,
     dbProyectos,
-    dbUsuarios,
-    dbEstadoTareas,
+    dbMovimientos,
     generarSiguienteId,
-    obtenerFechaHoy
+    extraerRegistros
 } from "./almacenMemoria";
 
 /**
- * Enriquecimiento interno de una tarea con los nombres del proyecto,
- * empleado responsable y estado.
+ * Enriquecimiento interno de un consumible con el nombre de su unidad de medida
+ * y del proyecto al que pertenece.
  *
- * @param {Object} tarea - Registro crudo de dbTareas.
- * @returns {Object} Tarea formateada.
+ * @param {Object} consumible - Registro crudo de dbConsumibles.
+ * @returns {Object} Consumible formateado.
  */
-const formatearTarea = (tarea) => {
-    const proyecto = dbProyectos.find((p) => p.id === tarea.proyectoId);
-    const empleado = dbUsuarios.find((u) => u.id === tarea.empleadoId);
-    const estado = dbEstadoTareas.find((est) => est.id === tarea.estadoId);
+const formatearConsumible = (consumible) => {
+    const unidad = dbUnidades.find((u) => u.id === consumible.unidadId);
+    const proyecto = dbProyectos.find((p) => p.id === consumible.proyectoId);
 
     return {
-        ...tarea,
-        nombreProyecto: proyecto ? proyecto.nombre : "Sin proyecto",
-        nombreEmpleado: empleado ? empleado.nombre : "Sin asignar",
-        nombreEstado: estado ? estado.nombre : "Sin estado"
+        ...consumible,
+        nombreUnidad: unidad ? unidad.nombre : "Sin unidad",
+        nombreProyecto: proyecto ? proyecto.nombre : "Sin proyecto"
     };
 };
 
 /**
- * Retorna todas las tareas registradas.
+ * Retorna la lista completa de consumibles registrados.
  *
- * @returns {Array<Object>} Lista de tareas enriquecidas.
+ * @returns {Array<Object>} Consumibles enriquecidos.
  */
-export const obtenerTareas = () => {
-    return dbTareas.map((tarea) => formatearTarea(tarea));
+export const obtenerConsumibles = () => {
+    return dbConsumibles.map((item) => formatearConsumible(item));
 };
 
 /**
- * Filtra las tareas pertenecientes a un proyecto específico.
+ * Retorna los consumibles asignados a un proyecto específico.
  *
- * @param {string} proyectoId - ID del proyecto (ej. "pro_1").
- * @returns {Array<Object>} Tareas del proyecto.
+ * @param {string} proyectoId - ID del proyecto.
+ * @returns {Array<Object>} Consumibles filtrados.
  */
-export const obtenerTareasPorProyecto = (proyectoId) => {
-    return dbTareas
-        .filter((t) => t.proyectoId === proyectoId)
-        .map((tarea) => formatearTarea(tarea));
+export const obtenerConsumiblesPorProyecto = (proyectoId) => {
+    return dbConsumibles
+        .filter((c) => c.proyectoId === proyectoId)
+        .map((item) => formatearConsumible(item));
 };
 
 /**
- * Filtra las tareas asignadas a un empleado específico.
+ * Crea un nuevo consumible validando cantidad numérica no negativa.
  *
- * @param {string} empleadoId - ID del empleado (ej. "Usr_3").
- * @returns {Array<Object>} Tareas del empleado.
+ * @param {Object} datos - Datos del consumible.
+ * @returns {Object} Resultado { exito, consumible, mensaje }.
  */
-export const obtenerTareasPorEmpleado = (empleadoId) => {
-    return dbTareas
-        .filter((t) => t.empleadoId === empleadoId)
-        .map((tarea) => formatearTarea(tarea));
-};
-
-/**
- * Crea una nueva tarea con fecha de creación automática y estado inicial Pendiente ("EstTar_3").
- *
- * @param {Object} datos - Datos de la tarea.
- * @returns {Object} Resultado { exito, tarea, mensaje }.
- */
-export const crearTarea = (datos) => {
+export const crearConsumible = (datos) => {
     const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
+    const cantidadNumerica = Number(datos.cantidad);
 
-    if (!nombreLimpio || !datos.proyectoId || !datos.empleadoId) {
+    if (!nombreLimpio || !datos.unidadId || !datos.proyectoId) {
         return {
             exito: false,
-            tarea: null,
-            mensaje: "El nombre de la tarea, el proyecto y el empleado son obligatorios."
+            consumible: null,
+            mensaje: "El nombre, la unidad de medida y el proyecto son obligatorios."
         };
     }
 
-    const estadoInicial = datos.estadoId || "EstTar_3";
+    if (isNaN(cantidadNumerica) || cantidadNumerica < 0) {
+        return {
+            exito: false,
+            consumible: null,
+            mensaje: "La cantidad debe ser un número mayor o igual a cero."
+        };
+    }
 
-    const nuevaTarea = {
-        id: generarSiguienteId(dbTareas, "tar"),
+    const nuevoConsumible = {
+        id: generarSiguienteId(dbConsumibles, "con"),
         nombre: nombreLimpio,
         descripcion: datos.descripcion ? datos.descripcion.trim() : "",
-        fechaCreacion: obtenerFechaHoy(),
-        fechaFinalizacion: estadoInicial === "EstTar_1" ? obtenerFechaHoy() : "",
-        proyectoId: datos.proyectoId,
-        empleadoId: datos.empleadoId,
-        estadoId: estadoInicial
+        cantidad: cantidadNumerica,
+        unidadId: datos.unidadId,
+        proyectoId: datos.proyectoId
     };
 
-    dbTareas.push(nuevaTarea);
+    dbConsumibles.push(nuevoConsumible);
 
     return {
         exito: true,
-        tarea: formatearTarea(nuevaTarea),
-        mensaje: "Tarea creada correctamente."
+        consumible: formatearConsumible(nuevoConsumible),
+        mensaje: "Consumible registrado correctamente."
     };
 };
 
 /**
- * Actualiza una tarea existente y gestiona automáticamente fechaFinalizacion
- * según si pasa a Completada ("EstTar_1") o regresa a otro estado.
+ * Actualiza los datos o la cantidad disponible de un consumible.
  *
- * @param {string} id - Identificador de la tarea (ej. "tar_1").
- * @param {Object} datos - Campos actualizados.
- * @returns {Object} Resultado { exito, tarea, mensaje }.
+ * @param {string} id - Identificador del consumible (ej. "con_1").
+ * @param {Object} datos - Campos modificados.
+ * @returns {Object} Resultado { exito, consumible, mensaje }.
  */
-export const actualizarTarea = (id, datos) => {
-    const indice = dbTareas.findIndex((t) => t.id === id);
+export const actualizarConsumible = (id, datos) => {
+    const indice = dbConsumibles.findIndex((c) => c.id === id);
     if (indice === -1) {
         return {
             exito: false,
-            tarea: null,
-            mensaje: "Tarea no encontrada."
+            consumible: null,
+            mensaje: "Consumible no encontrado."
         };
     }
 
-    const actual = dbTareas[indice];
-    const nuevoEstadoId = datos.estadoId !== undefined ? datos.estadoId : actual.estadoId;
+    const actual = dbConsumibles[indice];
+    const nuevaCantidad = datos.cantidad !== undefined ? Number(datos.cantidad) : actual.cantidad;
 
-    let nuevaFechaFinalizacion = actual.fechaFinalizacion;
-    if (nuevoEstadoId === "EstTar_1" && actual.estadoId !== "EstTar_1") {
-        nuevaFechaFinalizacion = obtenerFechaHoy();
-    } else if (nuevoEstadoId !== "EstTar_1") {
-        nuevaFechaFinalizacion = "";
+    if (isNaN(nuevaCantidad) || nuevaCantidad < 0) {
+        return {
+            exito: false,
+            consumible: null,
+            mensaje: "La cantidad debe ser un número mayor o igual a cero."
+        };
     }
 
-    dbTareas[indice] = {
+    dbConsumibles[indice] = {
         ...actual,
         nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
         descripcion: datos.descripcion !== undefined ? datos.descripcion.trim() : actual.descripcion,
-        fechaFinalizacion: nuevaFechaFinalizacion,
-        proyectoId: datos.proyectoId !== undefined ? datos.proyectoId : actual.proyectoId,
-        empleadoId: datos.empleadoId !== undefined ? datos.empleadoId : actual.empleadoId,
-        estadoId: nuevoEstadoId
+        cantidad: nuevaCantidad,
+        unidadId: datos.unidadId !== undefined ? datos.unidadId : actual.unidadId,
+        proyectoId: datos.proyectoId !== undefined ? datos.proyectoId : actual.proyectoId
     };
 
     return {
         exito: true,
-        tarea: formatearTarea(dbTareas[indice]),
-        mensaje: "Tarea actualizada correctamente."
+        consumible: formatearConsumible(dbConsumibles[indice]),
+        mensaje: "Consumible actualizado correctamente."
     };
 };
 
 /**
- * Elimina una tarea de la colección en memoria.
+ * Elimina un consumible de la colección en memoria junto con todos sus movimientos
+ * (entradas y salidas), porque un movimiento no tiene sentido sin su consumible.
  *
- * @param {string} id - Identificador de la tarea.
+ * @param {string} id - Identificador del consumible.
  * @returns {Object} Resultado { exito, mensaje }.
  */
-export const eliminarTarea = (id) => {
-    const indice = dbTareas.findIndex((t) => t.id === id);
+export const eliminarConsumible = (id) => {
+    const indice = dbConsumibles.findIndex((c) => c.id === id);
     if (indice === -1) {
         return {
             exito: false,
-            mensaje: "Tarea no encontrada."
+            mensaje: "Consumible no encontrado."
         };
     }
 
-    dbTareas.splice(indice, 1);
+    // Se eliminan también los movimientos de este consumible
+    extraerRegistros(dbMovimientos, (m) => m.consumibleId === id);
+
+    dbConsumibles.splice(indice, 1);
 
     return {
         exito: true,
-        mensaje: "Tarea eliminada correctamente."
+        mensaje: "Consumible eliminado correctamente."
     };
 };

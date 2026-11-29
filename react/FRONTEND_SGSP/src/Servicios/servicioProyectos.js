@@ -3,12 +3,48 @@ import {
     dbClientes,
     dbUsuarios,
     dbEstadoProyectos,
-    generarSiguienteId
+    dbTareas,
+    dbAsignaciones,
+    dbConsumibles,
+    dbMovimientos,
+    dbHerramientas,
+    dbIncidencias,
+    dbPapelera,
+    generarSiguienteId,
+    extraerRegistros,
+    obtenerFechaHoy
 } from "./almacenMemoria";
 
 /**
+ * Calcula el porcentaje de avance de un proyecto según sus tareas completadas.
+ * El avance NO se guarda en el proyecto: se calcula cada vez que se consulta,
+ * así siempre está al día cuando se crea, edita o elimina una tarea.
+ *
+ * Funcionamiento:
+ * 1. Toma las tareas del proyecto.
+ * 2. Si no tiene tareas, el avance es 0.
+ * 3. Cuenta las tareas Completadas ("EstTar_1") y calcula (completadas / total) * 100 redondeado.
+ *    Ejemplo: 10 tareas y 6 completadas = 60.
+ *
+ * @param {string} proyectoId - ID del proyecto (ej. "pro_1").
+ * @returns {number} Porcentaje de avance entre 0 y 100.
+ */
+const calcularAvance = (proyectoId) => {
+    const tareas = dbTareas.filter((t) => t.proyectoId === proyectoId);
+
+    if (tareas.length === 0) {
+        return 0;
+    }
+
+    const completadas = tareas.filter((t) => t.estadoId === "EstTar_1").length;
+
+    return Math.round((completadas / tareas.length) * 100);
+};
+
+/**
  * Enriquecimiento interno de un proyecto con los nombres legibles
- * de su cliente, supervisor y estado actual.
+ * de su cliente, supervisor y estado actual, y con su porcentaje de avance
+ * (calculado con las tareas completadas).
  *
  * @param {Object} proyecto - Registro crudo de dbProyectos.
  * @returns {Object} Proyecto formateado para tablas y tarjetas.
@@ -22,7 +58,8 @@ const formatearProyecto = (proyecto) => {
         ...proyecto,
         nombreCliente: cliente ? cliente.nombre : "Sin cliente",
         nombreSupervisor: supervisor ? supervisor.nombre : "Sin supervisor",
-        nombreEstado: estado ? estado.nombre : "Sin estado"
+        nombreEstado: estado ? estado.nombre : "Sin estado",
+        avance: calcularAvance(proyecto.id)
     };
 };
 
@@ -45,6 +82,59 @@ export const obtenerProyectosPorSupervisor = (supervisorId) => {
     return dbProyectos
         .filter((p) => p.supervisorId === supervisorId)
         .map((proyecto) => formatearProyecto(proyecto));
+};
+
+/**
+ * Retorna un proyecto por su identificador, enriquecido (cliente, supervisor, estado y avance).
+ *
+ * @param {string} id - Identificador del proyecto (ej. "pro_1").
+ * @returns {Object|null} Proyecto formateado o null si no existe.
+ */
+export const obtenerProyectoPorId = (id) => {
+    const proyecto = dbProyectos.find((p) => p.id === id);
+
+    return proyecto ? formatearProyecto(proyecto) : null;
+};
+
+/**
+ * Retorna los proyectos que un usuario puede ver según su rol:
+ * - Administrador ("Rol_1"): todos los proyectos.
+ * - Supervisor ("Rol_2"): los proyectos que tiene a su cargo y aquellos en los que está asignado como personal.
+ * - Empleado ("Rol_3"): solo los proyectos en los que está asignado.
+ *
+ * Funcionamiento:
+ * 1. Busca el usuario; si no existe retorna una lista vacía.
+ * 2. Según su rol filtra dbProyectos (usando dbAsignaciones para saber dónde está asignado).
+ * 3. Retorna los proyectos enriquecidos.
+ *
+ * @param {string} usuarioId - ID del usuario (ej. "Usr_2").
+ * @returns {Array<Object>} Proyectos visibles para ese usuario.
+ */
+export const obtenerProyectosVisiblesPara = (usuarioId) => {
+    const usuario = dbUsuarios.find((u) => u.id === usuarioId);
+
+    if (!usuario) {
+        return [];
+    }
+
+    // IDs de los proyectos en los que el usuario está asignado como personal
+    const idsAsignados = dbAsignaciones
+        .filter((a) => a.usuarioId === usuarioId)
+        .map((a) => a.proyectoId);
+
+    let visibles = [];
+
+    if (usuario.rolId === "Rol_1") {
+        visibles = dbProyectos;
+    } else if (usuario.rolId === "Rol_2") {
+        visibles = dbProyectos.filter(
+            (p) => p.supervisorId === usuarioId || idsAsignados.includes(p.id)
+        );
+    } else {
+        visibles = dbProyectos.filter((p) => idsAsignados.includes(p.id));
+    }
+
+    return visibles.map((proyecto) => formatearProyecto(proyecto));
 };
 
 /**
@@ -122,24 +212,63 @@ export const actualizarProyecto = (id, datos) => {
 };
 
 /**
- * Elimina un proyecto de la colección en memoria.
+ * Elimina un proyecto enviándolo a la papelera (no se pierde nada).
+ * Todo lo que depende del proyecto sale de sus listas y se guarda junto con él en una entrada
+ * de la papelera: personal asignado, tareas, consumibles (con sus movimientos), herramientas e incidencias.
+ * Desde servicioPapelera.js el Administrador puede restaurarlo o eliminarlo definitivamente.
+ *
+ * Funcionamiento:
+ * 1. Busca el proyecto; si no existe retorna el error.
+ * 2. Saca de sus listas los registros que dependen del proyecto (extraerRegistros).
+ *    Los movimientos se sacan por los consumibles del proyecto.
+ * 3. Quita el proyecto de dbProyectos.
+ * 4. Crea la entrada de la papelera con el proyecto, los registros sacados y la fecha de hoy.
  *
  * @param {string} id - Identificador del proyecto.
- * @returns {Object} Resultado { exito, mensaje }.
+ * @returns {Object} Resultado { exito, papeleraId, mensaje }.
  */
 export const eliminarProyecto = (id) => {
     const indice = dbProyectos.findIndex((p) => p.id === id);
     if (indice === -1) {
         return {
             exito: false,
+            papeleraId: null,
             mensaje: "Proyecto no encontrado."
         };
     }
 
+    const proyecto = dbProyectos[indice];
+
+    // Se sacan de sus listas todos los registros que dependen del proyecto
+    const asignaciones = extraerRegistros(dbAsignaciones, (a) => a.proyectoId === id);
+    const tareas = extraerRegistros(dbTareas, (t) => t.proyectoId === id);
+    const consumibles = extraerRegistros(dbConsumibles, (c) => c.proyectoId === id);
+    const idsConsumibles = consumibles.map((c) => c.id);
+    const movimientos = extraerRegistros(dbMovimientos, (m) => idsConsumibles.includes(m.consumibleId));
+    const herramientas = extraerRegistros(dbHerramientas, (h) => h.proyectoId === id);
+    const incidencias = extraerRegistros(dbIncidencias, (inc) => inc.proyectoId === id);
+
+    // Se quita el proyecto de la lista de proyectos activos
     dbProyectos.splice(indice, 1);
+
+    // Se guarda todo junto en una nueva entrada de la papelera
+    const entrada = {
+        id: generarSiguienteId(dbPapelera, "pap"),
+        fechaEliminacion: obtenerFechaHoy(),
+        proyecto: proyecto,
+        asignaciones: asignaciones,
+        tareas: tareas,
+        consumibles: consumibles,
+        movimientos: movimientos,
+        herramientas: herramientas,
+        incidencias: incidencias
+    };
+
+    dbPapelera.push(entrada);
 
     return {
         exito: true,
-        mensaje: "Proyecto eliminado correctamente."
+        papeleraId: entrada.id,
+        mensaje: "Proyecto enviado a la papelera."
     };
 };

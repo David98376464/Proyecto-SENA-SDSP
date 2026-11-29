@@ -3,6 +3,7 @@ import {
     dbProyectos,
     dbUsuarios,
     dbEstadoTareas,
+    PRIORIDADES,
     generarSiguienteId,
     obtenerFechaHoy
 } from "./almacenMemoria";
@@ -62,18 +63,39 @@ export const obtenerTareasPorEmpleado = (empleadoId) => {
 
 /**
  * Crea una nueva tarea con fecha de creación automática y estado inicial Pendiente ("EstTar_3").
+ * El empleado responsable es opcional: si no se envía, la tarea queda "Sin asignar"
+ * y se puede asignar después con actualizarTarea. La prioridad es opcional ("Media" por defecto).
  *
- * @param {Object} datos - Datos de la tarea.
+ * @param {Object} datos - Datos de la tarea { nombre, descripcion, proyectoId, empleadoId, prioridad, estadoId }.
  * @returns {Object} Resultado { exito, tarea, mensaje }.
  */
 export const crearTarea = (datos) => {
     const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
 
-    if (!nombreLimpio || !datos.proyectoId || !datos.empleadoId) {
+    if (!nombreLimpio || !datos.proyectoId) {
         return {
             exito: false,
             tarea: null,
-            mensaje: "El nombre de la tarea, el proyecto y el empleado son obligatorios."
+            mensaje: "El nombre de la tarea y el proyecto son obligatorios."
+        };
+    }
+
+    // Si se indicó un responsable, debe existir
+    if (datos.empleadoId && !dbUsuarios.some((u) => u.id === datos.empleadoId)) {
+        return {
+            exito: false,
+            tarea: null,
+            mensaje: "El empleado indicado no existe."
+        };
+    }
+
+    // Si no se envía prioridad se usa "Media"; si se envía debe ser una de las permitidas
+    const prioridad = datos.prioridad || "Media";
+    if (!PRIORIDADES.includes(prioridad)) {
+        return {
+            exito: false,
+            tarea: null,
+            mensaje: "La prioridad debe ser Alta, Media o Baja."
         };
     }
 
@@ -86,7 +108,8 @@ export const crearTarea = (datos) => {
         fechaCreacion: obtenerFechaHoy(),
         fechaFinalizacion: estadoInicial === "EstTar_1" ? obtenerFechaHoy() : "",
         proyectoId: datos.proyectoId,
-        empleadoId: datos.empleadoId,
+        empleadoId: datos.empleadoId || "",
+        prioridad: prioridad,
         estadoId: estadoInicial
     };
 
@@ -102,6 +125,7 @@ export const crearTarea = (datos) => {
 /**
  * Actualiza una tarea existente y gestiona automáticamente fechaFinalizacion
  * según si pasa a Completada ("EstTar_1") o regresa a otro estado.
+ * Para quitar el responsable de una tarea se envía empleadoId: "".
  *
  * @param {string} id - Identificador de la tarea (ej. "tar_1").
  * @param {Object} datos - Campos actualizados.
@@ -114,6 +138,24 @@ export const actualizarTarea = (id, datos) => {
             exito: false,
             tarea: null,
             mensaje: "Tarea no encontrada."
+        };
+    }
+
+    // Si se envía un responsable nuevo (que no sea vacío) debe existir
+    if (datos.empleadoId && !dbUsuarios.some((u) => u.id === datos.empleadoId)) {
+        return {
+            exito: false,
+            tarea: null,
+            mensaje: "El empleado indicado no existe."
+        };
+    }
+
+    // Si se envía una prioridad nueva debe ser válida
+    if (datos.prioridad !== undefined && !PRIORIDADES.includes(datos.prioridad)) {
+        return {
+            exito: false,
+            tarea: null,
+            mensaje: "La prioridad debe ser Alta, Media o Baja."
         };
     }
 
@@ -134,6 +176,7 @@ export const actualizarTarea = (id, datos) => {
         fechaFinalizacion: nuevaFechaFinalizacion,
         proyectoId: datos.proyectoId !== undefined ? datos.proyectoId : actual.proyectoId,
         empleadoId: datos.empleadoId !== undefined ? datos.empleadoId : actual.empleadoId,
+        prioridad: datos.prioridad !== undefined ? datos.prioridad : actual.prioridad,
         estadoId: nuevoEstadoId
     };
 

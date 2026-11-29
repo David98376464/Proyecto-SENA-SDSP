@@ -1,7 +1,9 @@
 import {
     dbClientes,
     dbEstadoClientes,
-    generarSiguienteId
+    dbProyectos,
+    generarSiguienteId,
+    obtenerRegistrosEnPapelera
 } from "./almacenMemoria";
 
 /**
@@ -59,6 +61,7 @@ export const crearCliente = (datos) => {
         id: generarSiguienteId(dbClientes, "cli"),
         nombre: nombreLimpio,
         documento: documentoLimpio,
+        contacto: datos.contacto ? datos.contacto.trim() : "",
         telefono: datos.telefono ? datos.telefono.trim() : "",
         correo: datos.correo ? datos.correo.trim().toLowerCase() : "",
         direccion: datos.direccion ? datos.direccion.trim() : "",
@@ -97,6 +100,7 @@ export const actualizarCliente = (id, datos) => {
         ...actual,
         nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
         documento: datos.documento !== undefined ? datos.documento.trim() : actual.documento,
+        contacto: datos.contacto !== undefined ? datos.contacto.trim() : actual.contacto,
         telefono: datos.telefono !== undefined ? datos.telefono.trim() : actual.telefono,
         correo: datos.correo !== undefined ? datos.correo.trim().toLowerCase() : actual.correo,
         direccion: datos.direccion !== undefined ? datos.direccion.trim() : actual.direccion,
@@ -112,6 +116,8 @@ export const actualizarCliente = (id, datos) => {
 
 /**
  * Elimina un cliente de la colección en memoria.
+ * No se puede eliminar si tiene proyectos asociados, ya sean proyectos activos
+ * o proyectos que están en la papelera (porque podrían restaurarse).
  *
  * @param {string} id - Identificador del cliente a eliminar.
  * @returns {Object} Resultado { exito, mensaje }.
@@ -122,6 +128,18 @@ export const eliminarCliente = (id) => {
         return {
             exito: false,
             mensaje: "Cliente no encontrado."
+        };
+    }
+
+    // Se busca si el cliente tiene proyectos activos o en la papelera
+    const tieneProyectos =
+        dbProyectos.some((p) => p.clienteId === id) ||
+        obtenerRegistrosEnPapelera("proyectos").some((p) => p.clienteId === id);
+
+    if (tieneProyectos) {
+        return {
+            exito: false,
+            mensaje: "No se puede eliminar: el cliente tiene proyectos asociados."
         };
     }
 

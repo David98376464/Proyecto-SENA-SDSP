@@ -110,12 +110,39 @@ export const estadoTareasIniciales = [
     },
 ]
 
+/**
+ * Catálogo inicial de estados posibles para el seguimiento de las incidencias.
+ * Estructura:
+ * - id {string}: Identificador único del estado (ej. 'EstInc_1').
+ * - nombre {string}: Nombre del estado (ej. 'Pendiente', 'En revisión', 'Resuelta').
+ * - descripcion {string} (Opcional): Detalle del estado (puede ir vacío '').
+ */
+export const estadoIncidenciasIniciales = [
+    {
+        id: "EstInc_1",
+        nombre: "Pendiente",
+        descripcion: ""
+    },
+
+    {
+        id: "EstInc_2",
+        nombre: "En revisión",
+        descripcion: ""
+    },
+
+    {
+        id: "EstInc_3",
+        nombre: "Resuelta",
+        descripcion: ""
+    },
+]
+
 
 export const estadoProyectosIniciales = [
 
     {
         id:"EstPro_1",
-        nombre: "Finalizado",
+        nombre: "Completado",
         descripcion: ""
     },
 
@@ -127,7 +154,7 @@ export const estadoProyectosIniciales = [
 
     {
         id: "EstPro_3",
-        nombre: "Pausado",
+        nombre: "Pendiente",
         descripcion: ""
     }
 ]
@@ -258,6 +285,7 @@ export const estadoClientesIniciales = [
  * - id {string}: Identificador único del cliente (ej. "cli_1").
  * - nombre {string}: Razón social de la empresa o nombre completo del cliente.
  * - documento {string}: NIT o documento de identidad del cliente.
+ * - contacto {string}: Persona de contacto del cliente (puede ir vacío "").
  * - telefono {string}: Número de contacto principal.
  * - correo {string}: Correo electrónico corporativo o personal para notificaciones.
  * - direccion {string}: Dirección física o ubicación principal del cliente.
@@ -268,6 +296,7 @@ export const clientesIniciales = [
         id: "cli_1",
         nombre: "Constructora Horizonte S.A.S.",
         documento: "900.451.820-3",
+        contacto: "",
         telefono: "3104567890",
         correo: "contacto@constructorahorizonte.com",
         direccion: "Calle 93 # 14-20, Bogotá",
@@ -278,6 +307,7 @@ export const clientesIniciales = [
         id: "cli_2",
         nombre: "Inversiones Andina Ltda.",
         documento: "800.312.645-1",
+        contacto: "",
         telefono: "3159876543",
         correo: "proyectos@inversionesandina.co",
         direccion: "Carrera 45 # 102-15, Bogotá",
@@ -288,6 +318,7 @@ export const clientesIniciales = [
         id: "cli_3",
         nombre: "Carlos Alberto Mendoza",
         documento: "79.654.321",
+        contacto: "",
         telefono: "3201234567",
         correo: "cmendoza@correo.com",
         direccion: "Avenida Boyacá # 68-40, Bogotá",
@@ -360,7 +391,9 @@ export const proyectosIniciales = [
  * - fechaCreacion {string}: Fecha en que se creó la tarea (formato YYYY-MM-DD).
  * - fechaFinalizacion {string}: Fecha real en que se marcó como completada, o "" si sigue pendiente.
  * - proyectoId {string}: Referencia al ID en proyectosIniciales ("pro_1", "pro_2", etc.).
- * - empleadoId {string}: Referencia al ID del usuario empleado en usuariosIniciales (ej. "usr_3").
+ * - empleadoId {string}: Referencia al ID del usuario empleado en usuariosIniciales (ej. "usr_3"),
+ *   o "" si la tarea aún no tiene responsable.
+ * - prioridad {string}: Prioridad de la tarea ("Alta", "Media" o "Baja").
  * - estadoId {string}: Referencia al ID en estadoTareasIniciales ("estTar_1", "estTar_2", etc.).
  */
 export const tareasIniciales = [
@@ -372,6 +405,7 @@ export const tareasIniciales = [
         fechaFinalizacion: "",
         proyectoId: "pro_1",
         empleadoId: "Usr_3",
+        prioridad: "Alta",
         estadoId: "EstTar_1"
     },
 
@@ -383,6 +417,7 @@ export const tareasIniciales = [
         fechaFinalizacion: "",
         proyectoId: "pro_1",
         empleadoId: "Usr_4",
+        prioridad: "Media",
         estadoId: "EstTar_1"
     },
 
@@ -394,6 +429,7 @@ export const tareasIniciales = [
         fechaFinalizacion: "2026-10-15",
         proyectoId: "pro_2",
         empleadoId: "Usr_3",
+        prioridad: "Baja",
         estadoId: "EstTar_3"
     }
 ]
@@ -450,6 +486,7 @@ export const consumiblesIniciales = [
  * - titulo {string}: Asunto o resumen breve de la incidencia reportada.
  * - descripcion {string}: Detalle completo de lo ocurrido o solicitado en obra.
  * - fecha {string}: Fecha en que se registró la incidencia (formato YYYY-MM-DD).
+ * - prioridad {string}: Prioridad de la incidencia ("Alta", "Media" o "Baja").
  * - proyectoId {string}: Referencia al ID en proyectosIniciales ("pro_1", "pro_2", etc.).
  * - usuarioId {string}: Referencia al ID del usuario que reporta en usuariosIniciales (ej. "usr_3").
  * - estadoId {string}: Referencia al ID en estadoIncidenciasIniciales ("estInc_1", "estInc_2", etc.).
@@ -460,6 +497,8 @@ export const incidenciasIniciales = [
         titulo: "Retraso en entrega de tubería conduit",
         descripcion: "El proveedor reprogramó la entrega de tubería metálica para el piso 3 por cierre vial",
         fecha: "2026-09-10",
+        prioridad: "Media",
+        estadoId: "EstInc_1",
         proyectoId: "pro_1",
         usuarioId: "Usr_2",
     },
@@ -469,6 +508,8 @@ export const incidenciasIniciales = [
         titulo: "Humedad detectada en muro norte",
         descripcion: "Se requiere impermeabilización previa antes de instalar los paneles LED del piso 4",
         fecha: "2026-09-22",
+        prioridad: "Alta",
+        estadoId: "EstInc_2",
         proyectoId: "pro_1",
         usuarioId: "Usr_2",
     },
@@ -478,8 +519,93 @@ export const incidenciasIniciales = [
         titulo: "Aprobación de trazado topográfico",
         descripcion: "Interventoría dio visto bueno a los ejes de cimentación para iniciar excavación",
         fecha: "2026-10-15",
+        prioridad: "Baja",
+        estadoId: "EstInc_3",
         proyectoId: "pro_2",
         usuarioId: "Usr_2",
     }
 ];
 
+/**
+ * Catálogo inicial de tipos de movimiento de consumibles.
+ * El efecto indica qué pasa con la cantidad (stock) del consumible al registrar el movimiento.
+ *
+ * Estructura:
+ * - id {string}: Identificador único del tipo (ej. "TipMov_1").
+ * - nombre {string}: Nombre del tipo de movimiento (ej. "Entrada", "Salida").
+ * - efecto {string}: "Suma" (aumenta la cantidad) o "Resta" (disminuye la cantidad).
+ * - descripcion {string} (Opcional): Detalle del tipo (puede ir vacío "").
+ */
+export const tiposMovimientoIniciales = [
+    {
+        id: "TipMov_1",
+        nombre: "Entrada",
+        efecto: "Suma",
+        descripcion: "Ingreso de material al inventario"
+    },
+    {
+        id: "TipMov_2",
+        nombre: "Salida",
+        efecto: "Resta",
+        descripcion: "Uso o retiro de material"
+    }
+]
+
+/**
+ * Catálogo inicial de asignaciones (personal asignado a cada proyecto).
+ * Es la relación N:M entre usuarios y proyectos: un usuario puede estar en varios proyectos
+ * y un proyecto puede tener varios usuarios.
+ * Nota: el supervisor responsable de un proyecto se guarda en proyectosIniciales (supervisorId).
+ *
+ * Estructura:
+ * - id {string}: Identificador único de la asignación (ej. "asi_1").
+ * - usuarioId {string}: Referencia al ID del usuario asignado en usuariosIniciales.
+ * - proyectoId {string}: Referencia al ID del proyecto en proyectosIniciales.
+ * - fechaInicio {string}: Fecha en que el usuario fue asignado al proyecto (formato YYYY-MM-DD).
+ */
+export const asignacionesIniciales = [
+    {
+        id: "asi_1",
+        usuarioId: "Usr_3",
+        proyectoId: "pro_1",
+        fechaInicio: "2026-09-01"
+    },
+    {
+        id: "asi_2",
+        usuarioId: "Usr_4",
+        proyectoId: "pro_1",
+        fechaInicio: "2026-09-01"
+    },
+    {
+        id: "asi_3",
+        usuarioId: "Usr_3",
+        proyectoId: "pro_2",
+        fechaInicio: "2026-10-10"
+    }
+]
+
+/**
+ * Inventario inicial de herramientas (vacío: se crean desde el sistema).
+ *
+ * Estructura:
+ * - id {string}: Identificador único de la herramienta (ej. "her_1").
+ * - nombre {string}: Nombre de la herramienta.
+ * - serial {string}: Serial o código de la herramienta (puede ir vacío "").
+ * - descripcion {string}: Detalle de la herramienta (puede ir vacío "").
+ * - estado {string}: "Disponible", "En uso" o "En mantenimiento".
+ * - proyectoId {string}: Referencia al ID del proyecto donde se encuentra.
+ */
+export const herramientasIniciales = []
+
+/**
+ * Historial inicial de movimientos de consumibles (vacío: se registran desde el sistema).
+ *
+ * Estructura:
+ * - id {string}: Identificador único del movimiento (ej. "mov_1").
+ * - consumibleId {string}: Referencia al ID del consumible afectado.
+ * - tipoMovimientoId {string}: Referencia al ID en tiposMovimientoIniciales.
+ * - cantidad {number}: Cantidad que entra o sale (siempre mayor que cero).
+ * - fecha {string}: Fecha del movimiento (formato YYYY-MM-DD).
+ * - observacion {string}: Nota opcional (puede ir vacío "").
+ */
+export const movimientosIniciales = []
