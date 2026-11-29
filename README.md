@@ -1,1 +1,1 @@
-# Sistema de documentacion y seguimiento de Proyectos
+# Sistema de gestión y seguimiento de Proyectos
