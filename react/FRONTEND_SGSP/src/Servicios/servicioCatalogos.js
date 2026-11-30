@@ -1,269 +1,168 @@
 import {
     dbRoles,
     dbEspecialidades,
-    dbEstadoUsuarios,
-    dbEstadoClientes,
-    dbEstadoProyectos,
-    dbEstadoTareas,
-    dbEstadoIncidencias,
-    dbUnidades,
+    dbEstadosCliente,
+    dbEstadosProyecto,
+    dbEstadosTarea,
+    dbEstadosUsuario,
+    dbUnidadesMedida,
     dbTiposMovimiento,
     dbUsuarios,
     dbClientes,
     dbProyectos,
     dbTareas,
-    dbIncidencias,
     dbConsumibles,
     dbMovimientos,
     generarSiguienteId,
-    obtenerRegistrosEnPapelera
+    buscarIndicePorId,
+    obtenerNombre,
+    buscarPorId
 } from "./almacenMemoria";
 
-/**
- * Mapa interno que vincula cada clave de catálogo con su colección en memoria,
- * el prefijo exacto de sus identificadores y los lugares donde se usa (usos).
- *
- * Cada elemento de "usos" indica:
- * - coleccion: lista donde se usa el catálogo (ej. dbUsuarios).
- * - campo: campo de esa lista que guarda el ID del catálogo (ej. "rolId").
- * - nombre: texto que se muestra al usuario si no se puede eliminar.
- * - papelera: (opcional) tipo de registro de la papelera que también se debe revisar.
- */
-const MAPA_CATALOGOS = {
+const CATALOGOS = {
     roles: {
-        coleccion: dbRoles,
+        lista: dbRoles,
         prefijo: "Rol",
-        usos: [{ coleccion: dbUsuarios, campo: "rolId", nombre: "Usuarios" }]
+        usadoEn: [{ lista: dbUsuarios, campo: "idRol", nombre: "Usuarios" }]
     },
     especialidades: {
-        coleccion: dbEspecialidades,
+        lista: dbEspecialidades,
         prefijo: "Esp",
-        usos: [{ coleccion: dbUsuarios, campo: "especialidadId", nombre: "Usuarios" }]
+        usadoEn: [{ lista: dbUsuarios, campo: "idEspecialidad", nombre: "Usuarios" }]
     },
-    estadoUsuarios: {
-        coleccion: dbEstadoUsuarios,
-        prefijo: "EstUsr",
-        usos: [{ coleccion: dbUsuarios, campo: "estadoId", nombre: "Usuarios" }]
-    },
-    estadoClientes: {
-        coleccion: dbEstadoClientes,
+    estadosCliente: {
+        lista: dbEstadosCliente,
         prefijo: "estCli",
-        usos: [{ coleccion: dbClientes, campo: "estadoId", nombre: "Clientes" }]
+        usadoEn: [{ lista: dbClientes, campo: "idEstadoCliente", nombre: "Clientes" }]
     },
-    estadoProyectos: {
-        coleccion: dbEstadoProyectos,
+    estadosProyecto: {
+        lista: dbEstadosProyecto,
         prefijo: "EstPro",
-        usos: [{ coleccion: dbProyectos, campo: "estadoId", nombre: "Proyectos", papelera: "proyectos" }]
+        usadoEn: [{ lista: dbProyectos, campo: "idEstadoProyecto", nombre: "Proyectos" }]
     },
-    estadoTareas: {
-        coleccion: dbEstadoTareas,
+    estadosTarea: {
+        lista: dbEstadosTarea,
         prefijo: "EstTar",
-        usos: [{ coleccion: dbTareas, campo: "estadoId", nombre: "Tareas", papelera: "tareas" }]
+        usadoEn: [{ lista: dbTareas, campo: "idEstadoTarea", nombre: "Tareas" }]
     },
-    estadoIncidencias: {
-        coleccion: dbEstadoIncidencias,
-        prefijo: "EstInc",
-        usos: [{ coleccion: dbIncidencias, campo: "estadoId", nombre: "Incidencias", papelera: "incidencias" }]
+    estadosUsuario: {
+        lista: dbEstadosUsuario,
+        prefijo: "EstUsr",
+        usadoEn: [{ lista: dbUsuarios, campo: "idEstadoUsuario", nombre: "Usuarios" }]
     },
-    unidades: {
-        coleccion: dbUnidades,
+    unidadesMedida: {
+        lista: dbUnidadesMedida,
         prefijo: "Um",
-        usos: [{ coleccion: dbConsumibles, campo: "unidadId", nombre: "Consumibles", papelera: "consumibles" }]
+        usadoEn: [{ lista: dbConsumibles, campo: "idUnidadMedida", nombre: "Consumibles" }]
     },
     tiposMovimiento: {
-        coleccion: dbTiposMovimiento,
+        lista: dbTiposMovimiento,
         prefijo: "TipMov",
-        usos: [{ coleccion: dbMovimientos, campo: "tipoMovimientoId", nombre: "Movimientos", papelera: "movimientos" }]
+        usadoEn: [{ lista: dbMovimientos, campo: "idTipoMovimiento", nombre: "Movimientos" }]
     }
 };
 
-/**
- * Valores permitidos para el efecto de un tipo de movimiento:
- * "Suma" aumenta la cantidad del consumible y "Resta" la disminuye.
- */
-const EFECTOS_MOVIMIENTO = ["Suma", "Resta"];
-
-/**
- * Revisa si un registro de un catálogo está siendo usado por otros datos del sistema.
- *
- * Funcionamiento:
- * 1. Recorre cada lugar de uso definido en config.usos.
- * 2. Busca en la lista activa algún registro que tenga ese ID en el campo indicado.
- * 3. Si el uso tiene papelera, busca también entre los proyectos eliminados que están en la papelera.
- *
- * @param {Object} config - Configuración del catálogo (elemento de MAPA_CATALOGOS).
- * @param {string} id - Identificador del registro del catálogo.
- * @returns {Object|undefined} El primer uso encontrado (con su nombre) o undefined si no está en uso.
- */
-const buscarUso = (config, id) => {
-    return config.usos.find((uso) => {
-        const enActivos = uso.coleccion.some((item) => item[uso.campo] === id);
-
-        const enPapelera = uso.papelera
-            ? obtenerRegistrosEnPapelera(uso.papelera).some((item) => item[uso.campo] === id)
-            : false;
-
-        return enActivos || enPapelera;
-    });
-};
-
-/**
- * Retorna una copia de todos los registros de un catálogo específico.
- *
- * @param {string} tipo - Clave del catálogo ("roles", "especialidades", "estadoUsuarios", etc.).
- * @returns {Array<Object>} Lista de registros del catálogo.
- */
-export const obtenerCatalogo = (tipo) => {
-    const config = MAPA_CATALOGOS[tipo];
-    if (!config) {
-        return [];
+export function obtenerCatalogo(nombreCatalogo) {
+    const lista = CATALOGOS[nombreCatalogo].lista;
+    const copia = [];
+    for (let i = 0; i < lista.length; i++) {
+        copia.push({ ...lista[i] });
     }
-    return [...config.coleccion];
-};
+    return copia;
+}
 
-/**
- * Crea un nuevo registro dentro del catálogo indicado validando que no se repita el nombre.
- *
- * Para el catálogo "tiposMovimiento" también se debe enviar el efecto ("Suma" o "Resta").
- *
- * @param {string} tipo - Clave del catálogo a modificar.
- * @param {Object} datos - Objeto con { nombre, descripcion } (y { efecto } en tiposMovimiento).
- * @returns {Object} Resultado { exito, registro, mensaje }.
- */
-export const crearRegistroCatalogo = (tipo, datos) => {
-    const config = MAPA_CATALOGOS[tipo];
-    if (!config) {
-        return { exito: false, registro: null, mensaje: "Catálogo no válido." };
+export function buscarEnCatalogo(nombreCatalogo, id) {
+    const registro = buscarPorId(CATALOGOS[nombreCatalogo].lista, id);
+    if (registro) {
+        return { ...registro };
     }
+    return null;
+}
 
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
+export function nombreDeCatalogo(nombreCatalogo, id) {
+    return obtenerNombre(CATALOGOS[nombreCatalogo].lista, id);
+}
+
+export function crearCatalogo(nombreCatalogo, datos) {
+    const catalogo = CATALOGOS[nombreCatalogo];
+    const nombreLimpio = datos.nombre ? String(datos.nombre).trim() : "";
+
     if (!nombreLimpio) {
         return { exito: false, registro: null, mensaje: "El nombre es obligatorio." };
     }
 
-    const existe = config.coleccion.some(
-        (item) => item.nombre.toLowerCase() === nombreLimpio.toLowerCase()
-    );
-    if (existe) {
-        return { exito: false, registro: null, mensaje: "Ya existe un registro con ese nombre." };
-    }
-
-    // Los tipos de movimiento necesitan un efecto válido sobre el stock
-    if (tipo === "tiposMovimiento" && !EFECTOS_MOVIMIENTO.includes(datos.efecto)) {
-        return { exito: false, registro: null, mensaje: "El efecto debe ser Suma o Resta." };
-    }
-
-    const nuevoRegistro = {
-        id: generarSiguienteId(config.coleccion, config.prefijo),
+    const nuevo = {
+        id: generarSiguienteId(catalogo.lista, catalogo.prefijo),
         nombre: nombreLimpio,
-        descripcion: datos.descripcion ? datos.descripcion.trim() : ""
+        descripcion: datos.descripcion ? String(datos.descripcion).trim() : ""
     };
 
-    if (tipo === "tiposMovimiento") {
-        nuevoRegistro.efecto = datos.efecto;
+    if (nombreCatalogo === "tiposMovimiento") {
+        if (datos.efecto !== "Suma" && datos.efecto !== "Resta") {
+            return { exito: false, registro: null, mensaje: "El efecto debe ser Suma o Resta." };
+        }
+        nuevo.efecto = datos.efecto;
     }
 
-    config.coleccion.push(nuevoRegistro);
+    catalogo.lista.push(nuevo);
 
-    return {
-        exito: true,
-        registro: nuevoRegistro,
-        mensaje: "Registro creado correctamente."
-    };
-};
+    return { exito: true, registro: { ...nuevo }, mensaje: "Registro creado correctamente." };
+}
 
-/**
- * Actualiza el nombre y la descripción de un elemento existente en un catálogo.
- *
- * @param {string} tipo - Clave del catálogo.
- * En "tiposMovimiento" también se puede cambiar el efecto, pero solo si el tipo
- * todavía no tiene movimientos registrados (cambiarlo alteraría el cálculo del stock).
- *
- * @param {string} id - Identificador del registro a editar.
- * @param {Object} datos - Nuevos valores { nombre, descripcion } (y { efecto } en tiposMovimiento).
- * @returns {Object} Resultado { exito, registro, mensaje }.
- */
-export const actualizarRegistroCatalogo = (tipo, id, datos) => {
-    const config = MAPA_CATALOGOS[tipo];
-    if (!config) {
-        return { exito: false, registro: null, mensaje: "Catálogo no válido." };
-    }
+export function actualizarCatalogo(nombreCatalogo, id, datos) {
+    const catalogo = CATALOGOS[nombreCatalogo];
+    const indice = buscarIndicePorId(catalogo.lista, id);
 
-    const indice = config.coleccion.findIndex((item) => item.id === id);
     if (indice === -1) {
         return { exito: false, registro: null, mensaje: "Registro no encontrado." };
     }
 
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
+    const nombreLimpio = datos.nombre ? String(datos.nombre).trim() : "";
     if (!nombreLimpio) {
         return { exito: false, registro: null, mensaje: "El nombre es obligatorio." };
     }
 
-    // Validaciones del efecto (solo aplican a los tipos de movimiento)
-    if (tipo === "tiposMovimiento" && datos.efecto !== undefined) {
-        if (!EFECTOS_MOVIMIENTO.includes(datos.efecto)) {
+    const actual = catalogo.lista[indice];
+    actual.nombre = nombreLimpio;
+    actual.descripcion = datos.descripcion ? String(datos.descripcion).trim() : "";
+
+    if (nombreCatalogo === "tiposMovimiento") {
+        if (datos.efecto !== "Suma" && datos.efecto !== "Resta") {
             return { exito: false, registro: null, mensaje: "El efecto debe ser Suma o Resta." };
         }
-
-        if (datos.efecto !== config.coleccion[indice].efecto && buscarUso(config, id)) {
-            return {
-                exito: false,
-                registro: null,
-                mensaje: "No se puede cambiar el efecto: este tipo ya tiene movimientos registrados."
-            };
-        }
+        actual.efecto = datos.efecto;
     }
 
-    config.coleccion[indice] = {
-        ...config.coleccion[indice],
-        nombre: nombreLimpio,
-        descripcion: datos.descripcion !== undefined ? datos.descripcion.trim() : config.coleccion[indice].descripcion
-    };
+    return { exito: true, registro: { ...actual }, mensaje: "Registro actualizado correctamente." };
+}
 
-    if (tipo === "tiposMovimiento" && datos.efecto !== undefined) {
-        config.coleccion[indice].efecto = datos.efecto;
-    }
+export function eliminarCatalogo(nombreCatalogo, id) {
+    const catalogo = CATALOGOS[nombreCatalogo];
+    const indice = buscarIndicePorId(catalogo.lista, id);
 
-    return {
-        exito: true,
-        registro: config.coleccion[indice],
-        mensaje: "Registro actualizado correctamente."
-    };
-};
-
-/**
- * Elimina un registro de un catálogo por su identificador.
- * No se puede eliminar si otros datos del sistema lo están usando
- * (por ejemplo, un rol asignado a un usuario o una unidad de medida de un consumible).
- *
- * @param {string} tipo - Clave del catálogo.
- * @param {string} id - Identificador del registro a eliminar.
- * @returns {Object} Resultado { exito, mensaje }.
- */
-export const eliminarRegistroCatalogo = (tipo, id) => {
-    const config = MAPA_CATALOGOS[tipo];
-    if (!config) {
-        return { exito: false, mensaje: "Catálogo no válido." };
-    }
-
-    const indice = config.coleccion.findIndex((item) => item.id === id);
     if (indice === -1) {
         return { exito: false, mensaje: "Registro no encontrado." };
     }
 
-    // Se bloquea el borrado si el registro está en uso
-    const uso = buscarUso(config, id);
-    if (uso) {
-        return {
-            exito: false,
-            mensaje: "No se puede eliminar: este registro está en uso en " + uso.nombre + "."
-        };
+    for (let i = 0; i < catalogo.usadoEn.length; i++) {
+        const uso = catalogo.usadoEn[i];
+        for (let j = 0; j < uso.lista.length; j++) {
+            if (uso.lista[j][uso.campo] === id) {
+                return { exito: false, mensaje: "No se puede eliminar: está en uso en " + uso.nombre + "." };
+            }
+        }
     }
 
-    config.coleccion.splice(indice, 1);
+    catalogo.lista.splice(indice, 1);
 
+    return { exito: true, mensaje: "Registro eliminado correctamente." };
+}
+
+export function serviciosDeCatalogo(nombreCatalogo) {
     return {
-        exito: true,
-        mensaje: "Registro eliminado correctamente."
+        obtener: () => obtenerCatalogo(nombreCatalogo),
+        crear: (datos) => crearCatalogo(nombreCatalogo, datos),
+        actualizar: (registro, datos) => actualizarCatalogo(nombreCatalogo, registro.id, datos),
+        eliminar: (registro) => eliminarCatalogo(nombreCatalogo, registro.id)
     };
-};
+}

@@ -1,152 +1,109 @@
 import {
     dbClientes,
-    dbEstadoClientes,
+    dbEstadosCliente,
     dbProyectos,
     generarSiguienteId,
-    obtenerRegistrosEnPapelera
+    buscarPorId,
+    buscarIndicePorId,
+    obtenerNombre
 } from "./almacenMemoria";
 
-/**
- * Función auxiliar que enriquece un cliente con el nombre legible de su estado.
- *
- * @param {Object} cliente - Registro crudo de dbClientes.
- * @returns {Object} Cliente enriquecido con nombreEstado.
- */
-const formatearCliente = (cliente) => {
-    const estado = dbEstadoClientes.find((est) => est.id === cliente.estadoId);
+const ESTADO_ACTIVO = "estCli_1";
 
+function formatearCliente(cliente) {
     return {
         ...cliente,
-        nombreEstado: estado ? estado.nombre : "Sin estado"
+        nombreEstado: obtenerNombre(dbEstadosCliente, cliente.idEstadoCliente),
+        esActivo: cliente.idEstadoCliente === ESTADO_ACTIVO
     };
-};
+}
 
-/**
- * Retorna la lista completa de clientes registrados en el sistema.
- *
- * @returns {Array<Object>} Lista de clientes enriquecidos.
- */
-export const obtenerClientes = () => {
-    return dbClientes.map((cliente) => formatearCliente(cliente));
-};
+export function obtenerClientes() {
+    const lista = [];
+    for (let i = 0; i < dbClientes.length; i++) {
+        lista.push(formatearCliente(dbClientes[i]));
+    }
+    return lista;
+}
 
-/**
- * Crea un nuevo cliente validando que el documento o NIT no esté duplicado.
- *
- * @param {Object} datos - Datos del cliente a registrar.
- * @returns {Object} Resultado { exito, cliente, mensaje }.
- */
-export const crearCliente = (datos) => {
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
-    const documentoLimpio = datos.documento ? datos.documento.trim() : "";
+export function obtenerClientePorId(id) {
+    const cliente = buscarPorId(dbClientes, id);
+    if (!cliente) {
+        return null;
+    }
+    return formatearCliente(cliente);
+}
 
-    if (!nombreLimpio || !documentoLimpio) {
-        return {
-            exito: false,
-            cliente: null,
-            mensaje: "El nombre y el documento o NIT son obligatorios."
-        };
+export function crearCliente(datos) {
+    const nombre = datos.nombre ? String(datos.nombre).trim() : "";
+
+    if (!nombre) {
+        return { exito: false, cliente: null, mensaje: "El nombre del cliente es obligatorio." };
     }
 
-    const duplicado = dbClientes.some((c) => c.documento === documentoLimpio);
-    if (duplicado) {
-        return {
-            exito: false,
-            cliente: null,
-            mensaje: "Ya existe un cliente registrado con ese documento o NIT."
-        };
+    let idEstado = datos.idEstadoCliente;
+    if (!idEstado && dbEstadosCliente.length > 0) {
+        idEstado = dbEstadosCliente[0].id;
+    }
+    if (!idEstado) {
+        return { exito: false, cliente: null, mensaje: "El estado del cliente es obligatorio." };
     }
 
-    const nuevoCliente = {
+    const nuevo = {
         id: generarSiguienteId(dbClientes, "cli"),
-        nombre: nombreLimpio,
-        documento: documentoLimpio,
-        contacto: datos.contacto ? datos.contacto.trim() : "",
-        telefono: datos.telefono ? datos.telefono.trim() : "",
-        correo: datos.correo ? datos.correo.trim().toLowerCase() : "",
-        direccion: datos.direccion ? datos.direccion.trim() : "",
-        estadoId: datos.estadoId || "estCli_1"
+        nombre: nombre,
+        documento: datos.documento ? String(datos.documento).trim() : "",
+        contacto: datos.contacto ? String(datos.contacto).trim() : "",
+        correo: datos.correo ? String(datos.correo).trim() : "",
+        telefono: datos.telefono ? String(datos.telefono).trim() : "",
+        idEstadoCliente: idEstado
     };
 
-    dbClientes.push(nuevoCliente);
+    dbClientes.push(nuevo);
 
-    return {
-        exito: true,
-        cliente: formatearCliente(nuevoCliente),
-        mensaje: "Cliente registrado correctamente."
-    };
-};
+    return { exito: true, cliente: formatearCliente(nuevo), mensaje: "Cliente creado correctamente." };
+}
 
-/**
- * Actualiza los datos de un cliente existente.
- *
- * @param {string} id - Identificador del cliente (ej. "cli_1").
- * @param {Object} datos - Campos actualizados del cliente.
- * @returns {Object} Resultado { exito, cliente, mensaje }.
- */
-export const actualizarCliente = (id, datos) => {
-    const indice = dbClientes.findIndex((c) => c.id === id);
+export function actualizarCliente(id, datos) {
+    const indice = buscarIndicePorId(dbClientes, id);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            cliente: null,
-            mensaje: "Cliente no encontrado."
-        };
+        return { exito: false, cliente: null, mensaje: "Cliente no encontrado." };
+    }
+
+    const nombre = datos.nombre ? String(datos.nombre).trim() : "";
+    if (!nombre) {
+        return { exito: false, cliente: null, mensaje: "El nombre del cliente es obligatorio." };
     }
 
     const actual = dbClientes[indice];
+    actual.nombre = nombre;
+    actual.documento = datos.documento ? String(datos.documento).trim() : "";
+    actual.contacto = datos.contacto ? String(datos.contacto).trim() : "";
+    actual.correo = datos.correo ? String(datos.correo).trim() : "";
+    actual.telefono = datos.telefono ? String(datos.telefono).trim() : "";
 
-    dbClientes[indice] = {
-        ...actual,
-        nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
-        documento: datos.documento !== undefined ? datos.documento.trim() : actual.documento,
-        contacto: datos.contacto !== undefined ? datos.contacto.trim() : actual.contacto,
-        telefono: datos.telefono !== undefined ? datos.telefono.trim() : actual.telefono,
-        correo: datos.correo !== undefined ? datos.correo.trim().toLowerCase() : actual.correo,
-        direccion: datos.direccion !== undefined ? datos.direccion.trim() : actual.direccion,
-        estadoId: datos.estadoId !== undefined ? datos.estadoId : actual.estadoId
-    };
-
-    return {
-        exito: true,
-        cliente: formatearCliente(dbClientes[indice]),
-        mensaje: "Cliente actualizado correctamente."
-    };
-};
-
-/**
- * Elimina un cliente de la colección en memoria.
- * No se puede eliminar si tiene proyectos asociados, ya sean proyectos activos
- * o proyectos que están en la papelera (porque podrían restaurarse).
- *
- * @param {string} id - Identificador del cliente a eliminar.
- * @returns {Object} Resultado { exito, mensaje }.
- */
-export const eliminarCliente = (id) => {
-    const indice = dbClientes.findIndex((c) => c.id === id);
-    if (indice === -1) {
-        return {
-            exito: false,
-            mensaje: "Cliente no encontrado."
-        };
+    if (datos.idEstadoCliente) {
+        actual.idEstadoCliente = datos.idEstadoCliente;
     }
 
-    // Se busca si el cliente tiene proyectos activos o en la papelera
-    const tieneProyectos =
-        dbProyectos.some((p) => p.clienteId === id) ||
-        obtenerRegistrosEnPapelera("proyectos").some((p) => p.clienteId === id);
+    return { exito: true, cliente: formatearCliente(actual), mensaje: "Cliente actualizado correctamente." };
+}
 
-    if (tieneProyectos) {
-        return {
-            exito: false,
-            mensaje: "No se puede eliminar: el cliente tiene proyectos asociados."
-        };
+export function eliminarCliente(id) {
+    const indice = buscarIndicePorId(dbClientes, id);
+
+    if (indice === -1) {
+        return { exito: false, mensaje: "Cliente no encontrado." };
+    }
+
+    for (let i = 0; i < dbProyectos.length; i++) {
+        if (dbProyectos[i].idCliente === id) {
+            return { exito: false, mensaje: "No se puede eliminar: este cliente está en uso en Proyectos." };
+        }
     }
 
     dbClientes.splice(indice, 1);
 
-    return {
-        exito: true,
-        mensaje: "Cliente eliminado correctamente."
-    };
-};
+    return { exito: true, mensaje: "Cliente eliminado correctamente." };
+}

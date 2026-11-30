@@ -2,203 +2,211 @@ import {
     dbUsuarios,
     dbRoles,
     dbEspecialidades,
-    dbEstadoUsuarios,
+    dbEstadosUsuario,
     dbProyectos,
-    dbAsignaciones,
     dbTareas,
+    dbAsignaciones,
     generarSiguienteId,
-    extraerRegistros,
-    obtenerRegistrosEnPapelera
+    buscarPorId,
+    buscarIndicePorId,
+    obtenerNombre
 } from "./almacenMemoria";
+import { asignarUsuarioAProyecto, obtenerNombresProyectosDeUsuario } from "./servicioAsignaciones";
 
-/**
- * Función auxiliar interna que enriquece un objeto usuario con los nombres
- * de su rol, especialidad y estado, eliminando la contraseña por seguridad.
- *
- * @param {Object} usuario - Registro crudo de dbUsuarios.
- * @returns {Object} Usuario limpio y enriquecido para la vista.
- */
-const formatearUsuario = (usuario) => {
-    const rol = dbRoles.find((r) => r.id === usuario.rolId);
-    const especialidad = dbEspecialidades.find((e) => e.id === usuario.especialidadId);
-    const estado = dbEstadoUsuarios.find((est) => est.id === usuario.estadoId);
+const ESTADO_ACTIVO = "EstUsr_1";
+const ROL_ADMINISTRADOR = "Rol_1";
 
-    const { password: _, ...usuarioSinPassword } = usuario;
+function formatearUsuario(usuario) {
+    const copia = { ...usuario };
+    delete copia.clave;
 
-    return {
-        ...usuarioSinPassword,
-        nombreRol: rol ? rol.nombre : "Sin rol",
-        nombreEspecialidad: especialidad ? especialidad.nombre : "General",
-        nombreEstado: estado ? estado.nombre : "Sin estado"
-    };
-};
+    copia.nombreRol = obtenerNombre(dbRoles, usuario.idRol);
+    copia.nombreEspecialidad = obtenerNombre(dbEspecialidades, usuario.idEspecialidad);
+    copia.nombreEstado = obtenerNombre(dbEstadosUsuario, usuario.idEstadoUsuario);
+    copia.esActivo = usuario.idEstadoUsuario === ESTADO_ACTIVO;
+    copia.nombresProyectos = obtenerNombresProyectosDeUsuario(usuario.id);
 
-/**
- * Retorna todos los usuarios registrados en el sistema (sin contraseñas)
- * con los nombres legibles de sus llaves foráneas.
- *
- * @returns {Array<Object>} Lista completa de usuarios formateados.
- */
-export const obtenerUsuarios = () => {
-    return dbUsuarios.map((usuario) => formatearUsuario(usuario));
-};
+    return copia;
+}
 
-/**
- * Retorna un usuario por su identificador (sin contraseña y con los nombres
- * legibles de su rol, especialidad y estado).
- *
- * @param {string} id - Identificador del usuario (ej. "Usr_2").
- * @returns {Object|null} Usuario formateado o null si no existe.
- */
-export const obtenerUsuarioPorId = (id) => {
-    const usuario = dbUsuarios.find((u) => u.id === id);
+function correoYaExiste(correo, idUsuarioActual) {
+    const correoLimpio = correo.trim().toLowerCase();
+    for (let i = 0; i < dbUsuarios.length; i++) {
+        if (dbUsuarios[i].id !== idUsuarioActual && dbUsuarios[i].correo.toLowerCase() === correoLimpio) {
+            return true;
+        }
+    }
+    return false;
+}
 
-    return usuario ? formatearUsuario(usuario) : null;
-};
+export function obtenerUsuarios() {
+    const lista = [];
+    for (let i = 0; i < dbUsuarios.length; i++) {
+        lista.push(formatearUsuario(dbUsuarios[i]));
+    }
+    return lista;
+}
 
-/**
- * Registra un nuevo usuario validando que el correo y el documento no estén duplicados.
- *
- * @param {Object} datos - Datos del formulario de creación de usuario.
- * @returns {Object} Resultado { exito, usuario, mensaje }.
- */
-export const crearUsuario = (datos) => {
-    const correoLimpio = datos.correo ? datos.correo.trim().toLowerCase() : "";
-    const documentoLimpio = datos.documento ? datos.documento.trim() : "";
+export function obtenerUsuarioPorId(id) {
+    const usuario = buscarPorId(dbUsuarios, id);
+    if (!usuario) {
+        return null;
+    }
+    return formatearUsuario(usuario);
+}
 
-    if (!datos.nombre || !correoLimpio || !documentoLimpio || !datos.rolId) {
-        return {
-            exito: false,
-            usuario: null,
-            mensaje: "Nombre, documento, correo y rol son obligatorios."
-        };
+export function obtenerUsuariosPorRol(nombreRol) {
+    const lista = [];
+    for (let i = 0; i < dbUsuarios.length; i++) {
+        if (obtenerNombre(dbRoles, dbUsuarios[i].idRol) === nombreRol) {
+            lista.push(formatearUsuario(dbUsuarios[i]));
+        }
+    }
+    return lista;
+}
+
+export function obtenerUsuariosSinAdministrador() {
+    const lista = [];
+    for (let i = 0; i < dbUsuarios.length; i++) {
+        if (dbUsuarios[i].idRol !== ROL_ADMINISTRADOR) {
+            lista.push(formatearUsuario(dbUsuarios[i]));
+        }
+    }
+    return lista;
+}
+
+export function crearUsuario(datos) {
+    const nombre = datos.nombre ? datos.nombre.trim() : "";
+    const documento = datos.documento ? datos.documento.trim() : "";
+    const correo = datos.correo ? datos.correo.trim() : "";
+
+    if (!nombre || !documento || !correo || !datos.idRol || !datos.idEspecialidad || !datos.idEstadoUsuario) {
+        return { exito: false, usuario: null, mensaje: "Por favor, completa todos los campos obligatorios." };
     }
 
-    const correoDuplicado = dbUsuarios.some(
-        (u) => u.correo.toLowerCase() === correoLimpio
-    );
-    if (correoDuplicado) {
-        return {
-            exito: false,
-            usuario: null,
-            mensaje: "Ya existe un usuario registrado con ese correo."
-        };
+    if (correoYaExiste(correo, null)) {
+        return { exito: false, usuario: null, mensaje: "Ya existe un usuario con ese correo." };
     }
 
-    const documentoDuplicado = dbUsuarios.some(
-        (u) => u.documento === documentoLimpio
-    );
-    if (documentoDuplicado) {
-        return {
-            exito: false,
-            usuario: null,
-            mensaje: "Ya existe un usuario registrado con ese documento."
-        };
+    if (!datos.clave || !datos.clave.trim()) {
+        return { exito: false, usuario: null, mensaje: "Escribe la contraseña de acceso." };
     }
 
-    const nuevoUsuario = {
+    const nuevo = {
         id: generarSiguienteId(dbUsuarios, "Usr"),
-        nombre: datos.nombre.trim(),
-        documento: documentoLimpio,
-        correo: correoLimpio,
-        password: datos.password ? datos.password : "123",
+        nombre: nombre,
+        documento: documento,
         telefono: datos.telefono ? datos.telefono.trim() : "",
-        rolId: datos.rolId,
-        especialidadId: datos.especialidadId || "",
-        estadoId: datos.estadoId || "EstUsr_1"
+        correo: correo,
+        clave: datos.clave,
+        idRol: datos.idRol,
+        idEspecialidad: datos.idEspecialidad,
+        idEstadoUsuario: datos.idEstadoUsuario
     };
 
-    dbUsuarios.push(nuevoUsuario);
+    dbUsuarios.push(nuevo);
 
-    return {
-        exito: true,
-        usuario: formatearUsuario(nuevoUsuario),
-        mensaje: "Usuario registrado correctamente."
-    };
-};
+    if (datos.idProyecto) {
+        asignarUsuarioAProyecto(nuevo.id, datos.idProyecto);
+    }
 
-/**
- * Actualiza los datos de un usuario existente. Si no se envía una nueva contraseña,
- * conserva la contraseña anterior.
- *
- * @param {string} id - Identificador del usuario (ej. "Usr_2").
- * @param {Object} datos - Campos actualizados del usuario.
- * @returns {Object} Resultado { exito, usuario, mensaje }.
- */
-export const actualizarUsuario = (id, datos) => {
-    const indice = dbUsuarios.findIndex((u) => u.id === id);
+    return { exito: true, usuario: formatearUsuario(nuevo), mensaje: "Usuario creado correctamente." };
+}
+
+export function actualizarUsuario(id, datos) {
+    const indice = buscarIndicePorId(dbUsuarios, id);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            usuario: null,
-            mensaje: "Usuario no encontrado."
-        };
+        return { exito: false, usuario: null, mensaje: "Usuario no encontrado." };
+    }
+
+    const nombre = datos.nombre ? datos.nombre.trim() : "";
+    const documento = datos.documento ? datos.documento.trim() : "";
+    const correo = datos.correo ? datos.correo.trim() : "";
+
+    if (!nombre || !documento || !correo || !datos.idRol || !datos.idEspecialidad || !datos.idEstadoUsuario) {
+        return { exito: false, usuario: null, mensaje: "Por favor, completa todos los campos obligatorios." };
+    }
+
+    if (correoYaExiste(correo, id)) {
+        return { exito: false, usuario: null, mensaje: "Ya existe un usuario con ese correo." };
     }
 
     const actual = dbUsuarios[indice];
+    actual.nombre = nombre;
+    actual.documento = documento;
+    actual.telefono = datos.telefono ? datos.telefono.trim() : "";
+    actual.correo = correo;
+    actual.idRol = datos.idRol;
+    actual.idEspecialidad = datos.idEspecialidad;
+    actual.idEstadoUsuario = datos.idEstadoUsuario;
 
-    dbUsuarios[indice] = {
-        ...actual,
-        nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
-        documento: datos.documento !== undefined ? datos.documento.trim() : actual.documento,
-        correo: datos.correo !== undefined ? datos.correo.trim().toLowerCase() : actual.correo,
-        password: datos.password && datos.password.trim() !== "" ? datos.password : actual.password,
-        telefono: datos.telefono !== undefined ? datos.telefono.trim() : actual.telefono,
-        rolId: datos.rolId !== undefined ? datos.rolId : actual.rolId,
-        especialidadId: datos.especialidadId !== undefined ? datos.especialidadId : actual.especialidadId,
-        estadoId: datos.estadoId !== undefined ? datos.estadoId : actual.estadoId
-    };
+    if (datos.clave) {
+        actual.clave = datos.clave;
+    }
 
-    return {
-        exito: true,
-        usuario: formatearUsuario(dbUsuarios[indice]),
-        mensaje: "Usuario actualizado correctamente."
-    };
-};
+    if (datos.idProyecto) {
+        asignarUsuarioAProyecto(id, datos.idProyecto);
+    }
 
-/**
- * Elimina un usuario de la colección en memoria.
- * No se puede eliminar si es supervisor de algún proyecto (activo o en la papelera).
- * Al eliminarlo se quitan sus asignaciones a proyectos y sus tareas quedan sin responsable.
- *
- * @param {string} id - Identificador del usuario a eliminar.
- * @returns {Object} Resultado { exito, mensaje }.
- */
-export const eliminarUsuario = (id) => {
-    const indice = dbUsuarios.findIndex((u) => u.id === id);
+    return { exito: true, usuario: formatearUsuario(actual), mensaje: "Usuario actualizado correctamente." };
+}
+
+export function actualizarPerfil(id, datos) {
+    const indice = buscarIndicePorId(dbUsuarios, id);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            mensaje: "Usuario no encontrado."
-        };
+        return { exito: false, mensaje: "Usuario no encontrado." };
     }
 
-    // Un supervisor responsable de proyectos no se puede eliminar
-    const esSupervisor =
-        dbProyectos.some((p) => p.supervisorId === id) ||
-        obtenerRegistrosEnPapelera("proyectos").some((p) => p.supervisorId === id);
+    const nombre = datos.nombre ? datos.nombre.trim() : "";
+    const correo = datos.correo ? datos.correo.trim() : "";
 
-    if (esSupervisor) {
-        return {
-            exito: false,
-            mensaje: "No se puede eliminar: el usuario es supervisor de uno o más proyectos."
-        };
+    if (!nombre || !correo) {
+        return { exito: false, mensaje: "El nombre y el correo son obligatorios." };
     }
 
-    // Se quitan sus asignaciones a proyectos
-    extraerRegistros(dbAsignaciones, (a) => a.usuarioId === id);
+    if (correoYaExiste(correo, id)) {
+        return { exito: false, mensaje: "Ya existe un usuario con ese correo." };
+    }
 
-    // Sus tareas quedan sin responsable (se reemplaza cada tarea por una copia con empleadoId vacío)
-    dbTareas.forEach((tarea, posicion) => {
-        if (tarea.empleadoId === id) {
-            dbTareas[posicion] = { ...tarea, empleadoId: "" };
+    dbUsuarios[indice].nombre = nombre;
+    dbUsuarios[indice].correo = correo;
+    dbUsuarios[indice].telefono = datos.telefono ? datos.telefono.trim() : "";
+
+    return { exito: true, mensaje: "Perfil actualizado correctamente." };
+}
+
+export function eliminarUsuario(id, idUsuarioActual) {
+    const indice = buscarIndicePorId(dbUsuarios, id);
+
+    if (indice === -1) {
+        return { exito: false, mensaje: "Usuario no encontrado." };
+    }
+
+    if (id === idUsuarioActual) {
+        return { exito: false, mensaje: "No puedes eliminar el usuario con el que iniciaste sesión." };
+    }
+
+    for (let i = 0; i < dbTareas.length; i++) {
+        if (dbTareas[i].idResponsable === id) {
+            return { exito: false, mensaje: "No se puede eliminar: el usuario tiene tareas o proyectos a su cargo." };
         }
-    });
+    }
+
+    for (let i = 0; i < dbProyectos.length; i++) {
+        if (dbProyectos[i].idSupervisor === id) {
+            return { exito: false, mensaje: "No se puede eliminar: el usuario tiene tareas o proyectos a su cargo." };
+        }
+    }
+
+    for (let i = dbAsignaciones.length - 1; i >= 0; i--) {
+        if (dbAsignaciones[i].idUsuario === id) {
+            dbAsignaciones.splice(i, 1);
+        }
+    }
 
     dbUsuarios.splice(indice, 1);
 
-    return {
-        exito: true,
-        mensaje: "Usuario eliminado correctamente."
-    };
-};
+    return { exito: true, mensaje: "Usuario eliminado correctamente." };
+}
