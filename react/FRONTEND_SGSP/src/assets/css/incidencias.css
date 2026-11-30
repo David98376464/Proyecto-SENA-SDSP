@@ -1,0 +1,2619 @@
+/* =========================================================
+   CONFIGURACIÓN GENERAL
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    background: var(--tint-primary);
+    color: var(--color-text);
+
+    min-height: 100vh;
+}
+
+
+/* =========================================================
+   CONTENEDOR PRINCIPAL
+   ========================================================= */
+
+.app-container {
+    display: flex;
+
+    width: 100%;
+    min-height: 100vh;
+}
+
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.sidebar {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 245px;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--color-white);
+
+    border-right: 1px solid var(--color-border);
+
+    z-index: 100;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   LOGO SGSP
+   ========================================================= */
+
+.sidebar-logo {
+    height: 102px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 20px;
+
+    border-bottom: 1px solid var(--color-border);
+
+    overflow: hidden;
+}
+
+.sgsp-logo {
+    width: 85px;
+    height: auto;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* =========================================================
+   MENÚ LATERAL
+   ========================================================= */
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 18px 12px 10px;
+
+    overflow-y: auto;
+}
+
+
+/* =========================================================
+   TÍTULOS DE SECCIÓN
+   ========================================================= */
+
+.menu-section-title {
+    margin: 13px 10px 7px;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   ELEMENTOS DEL MENÚ
+   ========================================================= */
+
+.menu-item {
+    width: 100%;
+
+    min-height: 47px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 0 14px;
+
+    border-radius: 8px;
+
+    color: var(--color-gray);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+
+/* =========================================================
+   ICONOS DEL MENÚ
+   ========================================================= */
+
+.menu-icon {
+    width: 20px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   HOVER DEL MENÚ
+   ========================================================= */
+
+.menu-item:hover {
+    background: var(--tint-primary);
+
+    color: var(--color-primary);
+}
+
+
+/* =========================================================
+   ELEMENTO ACTIVO
+   ========================================================= */
+
+.menu-item.active {
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    font-weight: 600;
+}
+
+.menu-item.active:hover {
+    background: var(--color-primary-dark);
+
+    color: var(--color-white);
+}
+
+
+/* =========================================================
+   FOOTER DEL SIDEBAR
+   ========================================================= */
+
+.sidebar-footer {
+    margin-top: auto;
+
+    padding: 14px 12px 20px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* =========================================================
+   CERRAR SESIÓN
+   ========================================================= */
+
+.logout-btn {
+    width: 100%;
+
+    min-height: 44px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 0 13px;
+
+    border-radius: 8px;
+
+    color: var(--color-danger);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: var(--tint-danger);
+
+    color: var(--color-danger);
+}
+
+.logout-icon {
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+   ========================================================= */
+
+.main-content {
+    width: calc(100% - 245px);
+
+    min-height: 100vh;
+
+    margin-left: 245px;
+
+    padding: 0 28px 35px;
+}
+
+
+/* =========================================================
+   HEADER PRINCIPAL
+   ========================================================= */
+
+.main-header {
+    min-height: 82px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 0;
+
+    margin-bottom: 5px;
+}
+
+
+/* =========================================================
+   TÍTULO DEL HEADER
+   ========================================================= */
+
+.header-title h1 {
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 22px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.header-title p {
+    margin: 4px 0 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   ACCIONES DEL HEADER
+   ========================================================= */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+}
+
+
+/* =========================================================
+   BOTÓN NOTIFICACIONES
+   ========================================================= */
+
+.notification-btn {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+
+    background: var(--color-white);
+
+    color: var(--color-gray);
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.notification-btn:hover {
+    background: var(--tint-primary);
+
+    border-color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   USUARIO DEL HEADER
+   ========================================================= */
+
+.header-user {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+.header-avatar {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.header-user > div:last-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+.header-user strong {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.header-user span {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 8px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   CONTENIDO DE REPORTES
+   ========================================================= */
+
+.reports-content {
+    width: 100%;
+
+    padding: 10px 0 30px;
+}
+
+
+/* =========================================================
+   BARRA DE FILTROS
+   ========================================================= */
+
+.reports-toolbar {
+    display: flex;
+    align-items: flex-end;
+
+    gap: 14px;
+
+    padding: 18px 20px;
+
+    margin-bottom: 24px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+
+    flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   FILTRO INDIVIDUAL
+   ========================================================= */
+
+.report-filter {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    min-width: 190px;
+}
+
+.report-filter label {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--color-gray);
+}
+
+.report-filter select {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 35px 0 13px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 9px;
+
+    background: var(--color-white);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+
+    color: var(--color-black);
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.report-filter select:focus {
+    border-color: var(--color-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+
+/* =========================================================
+   BOTÓN GENERAR REPORTE
+   ========================================================= */
+
+.generate-report-btn {
+    height: 42px;
+
+    margin-left: auto;
+
+    padding: 0 18px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 10px rgba(37, 99, 235, 0.16);
+
+    transition: all 0.2s ease;
+}
+
+.generate-report-btn:hover {
+    background: var(--color-primary);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 6px 14px rgba(37, 99, 235, 0.22);
+}
+
+.generate-report-btn:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   TÍTULOS DE SECCIÓN
+   ========================================================= */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+}
+
+.section-title h2 {
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.section-title p {
+    margin: 4px 0 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+
+    color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   RESUMEN
+   ========================================================= */
+
+.report-summary {
+    margin-bottom: 24px;
+}
+
+.summary-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+
+/* =========================================================
+   TARJETAS DEL RESUMEN
+   ========================================================= */
+
+.summary-card {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    min-height: 90px;
+
+    padding: 18px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 18px rgba(15, 23, 42, 0.04);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 22px rgba(15, 23, 42, 0.07);
+}
+
+
+/* =========================================================
+   ICONOS DEL RESUMEN
+   ========================================================= */
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    font-size: 20px;
+}
+
+
+/* =========================================================
+   COLORES POR CATEGORÍA
+   ========================================================= */
+
+.summary-icon.projects {
+    background: var(--tint-primary);
+}
+
+.summary-icon.tasks {
+    background: var(--tint-success);
+}
+
+.summary-icon.employees {
+    background: var(--tint-purple);
+}
+
+.summary-icon.materials {
+    background: var(--tint-warning);
+}
+
+
+/* =========================================================
+   INFORMACIÓN DEL RESUMEN
+   ========================================================= */
+
+.summary-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+.summary-info span {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+
+    color: var(--color-gray-light);
+}
+
+.summary-info strong {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 22px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+
+/* =========================================================
+   TARJETA PRINCIPAL DEL REPORTE
+   ========================================================= */
+
+.report-card {
+    width: 100%;
+
+    margin-bottom: 24px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+
+/* =========================================================
+   HEADER DEL REPORTE
+   ========================================================= */
+
+.report-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 21px 24px;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.report-card-header h2 {
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.report-card-header p {
+    margin: 4px 0 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+
+    color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   BOTÓN EXPORTAR
+   ========================================================= */
+
+.export-report-btn {
+    height: 38px;
+
+    padding: 0 15px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 9px;
+
+    background: var(--color-white);
+
+    color: var(--color-black);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.export-report-btn:hover {
+    background: var(--tint-primary);
+
+    border-color: var(--color-gray-light);
+
+    color: var(--color-primary-dark);
+}
+
+
+/* =========================================================
+   TABLA
+   ========================================================= */
+
+.report-table-container {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+#reportTable {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-family: 'Poppins', sans-serif;
+}
+
+
+/* =========================================================
+   ENCABEZADOS DE TABLA
+   ========================================================= */
+
+#reportTable thead {
+    background: var(--tint-primary);
+}
+
+#reportTable th {
+    padding: 14px 18px;
+
+    border-bottom: 1px solid var(--tint-primary);
+
+    text-align: left;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    color: var(--color-gray);
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.3px;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   CELDAS
+   ========================================================= */
+
+#reportTable td {
+    padding: 16px 18px;
+
+    border-bottom: 1px solid var(--tint-primary);
+
+    font-size: 12px;
+
+    color: var(--color-black);
+
+    vertical-align: middle;
+
+    white-space: nowrap;
+}
+
+#reportTable tbody tr {
+    transition: background 0.2s ease;
+}
+
+#reportTable tbody tr:hover {
+    background: var(--tint-primary);
+}
+
+#reportTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   INFORMACIÓN DEL PROYECTO
+   ========================================================= */
+
+.report-project {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-width: 200px;
+}
+
+.project-icon {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: var(--tint-primary);
+
+    font-size: 17px;
+}
+
+.report-project div:last-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+.report-project strong {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.report-project span {
+    font-size: 10px;
+
+    color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   ESTADOS
+   ========================================================= */
+
+.report-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* Planeación */
+
+.report-status.planning {
+    background: var(--tint-warning);
+
+    color: var(--color-warning);
+}
+
+
+/* En ejecución */
+
+.report-status.in-progress {
+    background: var(--tint-primary);
+
+    color: var(--color-primary);
+}
+
+
+/* Finalizado */
+
+.report-status.completed {
+    background: var(--tint-success);
+
+    color: var(--color-success);
+}
+
+
+/* Retrasado */
+
+.report-status.delayed {
+    background: var(--tint-danger);
+
+    color: var(--color-danger);
+}
+
+
+/* =========================================================
+   BARRA DE PROGRESO
+   ========================================================= */
+
+.progress-container {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    min-width: 115px;
+}
+
+.progress-bar {
+    width: 75px;
+    height: 6px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: var(--tint-primary);
+}
+
+.progress-fill {
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: var(--color-primary);
+}
+
+.progress-container > span {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--color-black);
+}
+
+
+/* =========================================================
+   FOOTER DE LA TABLA
+   ========================================================= */
+
+.report-card-footer {
+    display: flex;
+    align-items: center;
+
+    padding: 14px 24px;
+
+    border-top: 1px solid var(--tint-primary);
+
+    background: var(--color-white);
+}
+
+.report-card-footer span {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+
+    color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   INDICADORES INFERIORES
+   ========================================================= */
+
+.report-indicators {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+
+/* =========================================================
+   TARJETA DE INDICADOR
+   ========================================================= */
+
+.indicator-card {
+    padding: 20px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+
+/* =========================================================
+   HEADER DEL INDICADOR
+   ========================================================= */
+
+.indicator-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+}
+
+.indicator-header h3 {
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.indicator-header p {
+    margin: 3px 0 0;
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+
+    color: var(--color-gray-light);
+}
+
+.indicator-header > span {
+    font-size: 20px;
+}
+
+
+/* =========================================================
+   LISTA DE INDICADORES
+   ========================================================= */
+
+.indicator-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+.indicator-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.indicator-item > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.indicator-item span {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+
+    color: var(--color-gray);
+}
+
+.indicator-item strong {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+
+/* =========================================================
+   BARRA DEL INDICADOR
+   ========================================================= */
+
+.indicator-progress {
+    width: 100%;
+    height: 7px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: var(--tint-primary);
+}
+
+.indicator-fill {
+    height: 100%;
+
+    border-radius: inherit;
+}
+
+
+/* Estados */
+
+.indicator-fill.completed {
+    background: var(--color-success);
+}
+
+.indicator-fill.progress {
+    background: var(--color-primary);
+}
+
+.indicator-fill.planning {
+    background: var(--color-warning);
+}
+
+.indicator-fill.delayed {
+    background: var(--color-danger);
+}
+
+
+/* =========================================================
+   ACTIVIDAD RECIENTE
+   ========================================================= */
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: var(--tint-primary);
+
+    font-size: 15px;
+}
+
+.activity-item > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    flex: 1;
+}
+
+.activity-item strong {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--color-primary-dark);
+}
+
+.activity-item span {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 10px;
+
+    color: var(--color-gray-light);
+}
+
+.activity-item time {
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 9px;
+
+    color: var(--color-gray-light);
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .summary-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .reports-toolbar {
+        align-items: stretch;
+    }
+
+    .report-filter {
+        flex: 1;
+
+        min-width: 160px;
+    }
+
+    .generate-report-btn {
+        margin-left: 0;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET PEQUEÑA
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+    .report-indicators {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-toolbar {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .generate-report-btn {
+        width: 100%;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE - SIDEBAR Y MÓVIL
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+
+        width: 100%;
+        height: auto;
+
+        border-right: none;
+
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar-menu {
+        flex-direction: row;
+
+        overflow-x: auto;
+    }
+
+    .menu-item {
+        white-space: nowrap;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        width: 100%;
+
+        margin-left: 0;
+
+        padding: 0 15px 25px;
+    }
+
+    .main-header {
+        min-height: 70px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE - MÓVIL
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .reports-content {
+        padding-bottom: 20px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-toolbar {
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+        gap: 12px;
+    }
+
+    .report-filter {
+        width: 100%;
+    }
+
+    .generate-report-btn {
+        width: 100%;
+
+        margin-left: 0;
+    }
+
+    .report-card-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 14px;
+    }
+
+    .export-report-btn {
+        width: 100%;
+    }
+
+    .report-card-footer {
+        padding-left: 18px;
+
+        padding-right: 18px;
+    }
+
+    .indicator-card {
+        padding: 18px;
+    }
+}
+
+/* =========================================================
+   ESTILOS DE CONTENIDO DE INCIDENCIAS
+   (adaptado del módulo de incidencias del supervisor)
+========================================================= */
+
+
+/* =========================================================
+   CONTENIDO
+========================================================= */
+
+.main-content {
+    padding-bottom: 35px;
+}
+
+
+/* =========================================================
+   BARRA DE BÚSQUEDA Y FILTROS
+========================================================= */
+
+.incidents-toolbar {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        185px
+        210px
+        auto;
+
+    gap: 14px;
+
+    margin-bottom: 24px;
+
+    align-items: center;
+}
+
+
+/* BUSCADOR */
+
+.search-box {
+
+    height: 45px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 9px;
+
+    display: flex;
+
+    align-items: center;
+
+    padding: 0 15px;
+}
+
+
+.search-icon {
+    margin-right: 10px;
+}
+
+
+.search-box input {
+
+    width: 100%;
+
+    font-size: 13px;
+
+    color: var(--color-primary);
+
+    background: transparent;
+
+    border: none;
+
+    outline: none;
+}
+
+
+.search-box input::placeholder {
+    color: var(--color-gray-light);
+}
+
+
+/* SELECT */
+
+.incidents-toolbar select {
+
+    height: 45px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 9px;
+
+    padding: 0 13px;
+
+    color: var(--color-primary);
+
+    font-size: 12px;
+
+    outline: none;
+}
+
+
+/* =========================================================
+   BOTÓN PRINCIPAL
+========================================================= */
+
+.btn-primary {
+
+    height: 45px;
+
+    padding: 0 18px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition: .2s ease;
+}
+
+
+.btn-primary:hover {
+
+    background: var(--color-primary-dark);
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   PANEL PRINCIPAL
+========================================================= */
+
+.incidents-panel {
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgba(25,45,70,.06);
+
+    overflow: hidden;
+}
+
+
+/* ENCABEZADO DEL PANEL */
+
+.panel-header {
+
+    padding: 24px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+
+.panel-header h2 {
+
+    font-size: 18px;
+
+    color: var(--color-primary-dark);
+
+    margin-bottom: 5px;
+}
+
+
+.panel-header p {
+
+    font-size: 12px;
+
+    color: var(--color-gray);
+}
+
+
+/* CONTADOR */
+
+.incident-count {
+
+    background: var(--tint-primary);
+
+    color: var(--color-primary);
+
+    padding: 8px 15px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   TARJETAS DE RESUMEN
+========================================================= */
+
+.incident-summary {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 14px;
+
+    padding: 18px 24px;
+
+    background: var(--color-white);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+
+.incident-summary .summary-card {
+
+    min-height: 0;
+
+    padding: 16px 20px;
+
+    gap: 10px;
+
+    background: var(--tint-primary);
+
+    border: 1px solid rgba(11, 94, 168, .12);
+
+    border-radius: 10px;
+
+    box-shadow: none;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+}
+
+
+.incident-summary .summary-card:hover {
+    transform: none;
+
+    box-shadow: none;
+}
+
+
+.incident-summary .summary-card.warning {
+    border-color: rgba(245, 158, 11, .25);
+}
+
+
+.incident-summary .summary-card.success {
+    border-color: rgba(22, 163, 74, .20);
+}
+
+
+.summary-card.warning {
+    background: var(--tint-warning);
+}
+
+
+.summary-card.success {
+    background: var(--tint-success);
+}
+
+
+.summary-card span {
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+
+    font-weight: 500;
+}
+
+
+.summary-card strong {
+
+    color: var(--color-primary);
+
+    font-size: 20px;
+}
+
+
+.summary-card.warning strong {
+    color: var(--color-warning);
+}
+
+
+.summary-card.success strong {
+    color: var(--color-success);
+}
+
+
+/* =========================================================
+   TABLA
+========================================================= */
+
+.table-container {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+.table-container table {
+    width: 100%;
+
+    min-width: 900px;
+
+    border-collapse: collapse;
+
+    font-family: 'Poppins', sans-serif;
+}
+
+
+/* ENCABEZADOS */
+
+.table-container th {
+    padding: 14px 12px;
+
+    background: var(--color-light);
+
+    border-bottom: 1px solid var(--color-border);
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    text-align: left;
+
+    text-transform: uppercase;
+
+    letter-spacing: .4px;
+
+    white-space: nowrap;
+}
+
+
+/* CELDAS */
+
+.table-container td {
+    padding: 14px 12px;
+
+    border-top: 1px solid var(--color-border);
+
+    color: var(--color-text);
+
+    font-size: 12px;
+
+    vertical-align: middle;
+
+    white-space: nowrap;
+}
+
+
+.table-container tbody tr:first-child td {
+    border-top: none;
+}
+
+
+.table-container tbody tr {
+    transition: background .2s ease;
+}
+
+
+.table-container tbody tr:hover {
+    background: rgba(11, 94, 168, .035);
+}
+
+
+/* Aire lateral en los extremos de la tabla */
+
+.table-container th:first-child,
+.table-container td:first-child {
+    padding-left: 20px;
+}
+
+.table-container th:last-child,
+.table-container td:last-child {
+    padding-right: 20px;
+}
+
+
+/* La columna "Incidencia" puede saltar de línea si falta espacio */
+
+.table-container td:nth-child(2) {
+    white-space: normal;
+}
+
+
+/* ANCHOS DE COLUMNA
+   (ID compacto, la incidencia toma el espacio sobrante) */
+
+.table-container th:nth-child(1),
+.table-container td:nth-child(1) {
+    width: 90px;
+}
+
+.table-container th:nth-child(8),
+.table-container td:nth-child(8) {
+    width: 110px;
+}
+
+
+/* NOMBRE DE INCIDENCIA */
+
+.incident-name {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    min-width: 200px;
+}
+
+
+/* ICONO */
+
+.incident-icon {
+
+    width: 34px;
+
+    height: 34px;
+
+    border-radius: 9px;
+
+    background: var(--tint-warning);
+
+    color: var(--color-warning);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 14px;
+
+    flex-shrink: 0;
+}
+
+
+.incident-name strong {
+
+    display: block;
+
+    color: var(--color-primary-dark);
+
+    font-size: 12px;
+
+    line-height: 1.35;
+}
+
+
+.incident-name span {
+
+    display: block;
+
+    color: var(--color-gray-light);
+
+    font-size: 10px;
+
+    margin-top: 2px;
+}
+
+
+/* =========================================================
+   PRIORIDADES
+========================================================= */
+
+.priority,
+.status {
+
+    display: inline-block;
+
+    padding: 6px 12px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+
+    font-weight: 600;
+}
+
+
+/* ALTA */
+
+.priority-high {
+
+    background: var(--tint-danger);
+
+    color: var(--color-danger);
+}
+
+
+/* MEDIA */
+
+.priority-medium {
+
+    background: var(--tint-warning);
+
+    color: var(--color-warning);
+}
+
+
+/* BAJA */
+
+.priority-low {
+
+    background: var(--tint-success);
+
+    color: var(--color-success);
+}
+
+
+/* =========================================================
+   ESTADOS
+========================================================= */
+
+.status-pending {
+
+    background: var(--tint-warning);
+
+    color: var(--color-warning);
+}
+
+
+.status-review {
+
+    background: var(--tint-primary);
+
+    color: var(--color-primary);
+}
+
+
+.status-resolved {
+
+    background: var(--tint-success);
+
+    color: var(--color-success);
+}
+
+
+/* =========================================================
+   BOTONES DE ACCIÓN
+========================================================= */
+
+.action-buttons {
+
+    display: flex;
+
+    gap: 7px;
+}
+
+
+.action-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0;
+
+    width: 34px;
+
+    height: 34px;
+
+    border: 1px solid var(--tint-primary);
+
+    background: var(--color-white);
+
+    border-radius: 8px;
+
+    color: var(--color-gray);
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+
+.action-button:hover {
+
+    background: var(--tint-primary);
+
+    color: var(--color-primary);
+}
+
+
+/* =========================================================
+   ESTADO VACÍO
+========================================================= */
+
+.empty-state {
+
+    text-align: center;
+
+    padding: 55px 20px;
+
+    color: var(--color-gray);
+}
+
+
+.empty-state span {
+
+    font-size: 28px;
+
+    display: block;
+
+    margin-bottom: 8px;
+}
+
+
+.empty-state strong {
+
+    color: var(--color-primary);
+
+    font-size: 14px;
+
+    display: block;
+}
+
+
+.empty-state p {
+
+    font-size: 12px;
+
+    margin-top: 5px;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(23,38,56,.48);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    z-index: 4000;
+}
+
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+
+.modal-card {
+
+    width: min(760px, 100%);
+
+    max-height: 92vh;
+
+    overflow-y: auto;
+
+    background: var(--color-white);
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 18px 45px rgba(25,45,70,.22);
+}
+
+
+/* CABECERA DEL MODAL */
+
+.modal-header {
+
+    padding: 22px 24px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+
+.modal-header h2 {
+
+    color: var(--color-primary-dark);
+
+    font-size: 18px;
+
+    margin-bottom: 4px;
+}
+
+
+.modal-header p {
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+}
+
+
+/* BOTÓN CERRAR */
+
+.modal-close {
+
+    background: transparent;
+
+    border: none;
+
+    color: var(--color-gray);
+
+    font-size: 25px;
+
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+
+.modal-close:hover {
+    color: var(--color-danger);
+}
+
+
+/* =========================================================
+   FORMULARIO
+========================================================= */
+
+#incidentForm {
+    padding: 22px 24px;
+}
+
+
+.form-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 16px;
+}
+
+
+.form-group {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+
+.form-group label {
+
+    color: var(--color-primary);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+
+    width: 100%;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 8px;
+
+    padding: 10px 11px;
+
+    color: var(--color-primary);
+
+    font-size: 12px;
+
+    background: var(--color-white);
+
+    outline: none;
+}
+
+
+.form-group textarea {
+
+    resize: vertical;
+}
+
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+
+    border-color: var(--color-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(18,105,173,.08);
+}
+
+
+/* =========================================================
+   BOTONES DEL MODAL
+========================================================= */
+
+.modal-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 22px;
+}
+
+
+.btn-secondary {
+
+    height: 42px;
+
+    padding: 0 17px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 8px;
+
+    background: var(--color-white);
+
+    color: var(--color-gray);
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+
+.btn-secondary:hover {
+    background: var(--color-light);
+}
+
+
+/* =========================================================
+   NOTIFICACIÓN TOAST
+========================================================= */
+
+.toast {
+
+    position: fixed;
+
+    right: 25px;
+
+    bottom: 25px;
+
+    z-index: 5000;
+
+    background: var(--color-primary-dark);
+
+    color: var(--color-white);
+
+    padding: 13px 17px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    box-shadow:
+        0 8px 24px rgba(25,45,70,.18);
+
+    opacity: 0;
+
+    transform: translateY(12px);
+
+    pointer-events: none;
+
+    transition: .25s ease;
+}
+
+
+.toast.show {
+
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1050px) {
+
+    .incidents-toolbar {
+
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+
+    .incidents-toolbar .search-box {
+
+        grid-column: 1 / -1;
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .incidents-toolbar {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .incidents-toolbar .search-box {
+
+        grid-column: auto;
+    }
+
+
+    .incident-summary {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .panel-header {
+
+        align-items: flex-start;
+
+        gap: 12px;
+    }
+
+
+    .form-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .form-group.full-width {
+
+        grid-column: auto;
+    }
+
+}
+
+/* =========================================================
+   HEADER DEL SUPERVISOR
+   Título a la izquierda + notificaciones/usuario a la derecha
+   ========================================================= */
+
+.dashboard-header {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 30px;
+    margin-bottom: 28px;
+}
+
+/* Bloque izquierdo: título y descripción */
+.dashboard-header > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Título */
+.dashboard-header h1 {
+    margin: 0 0 4px;
+}
+
+/* Descripción */
+.dashboard-header p {
+    margin: 0;
+}
+
+/* =========================================================
+   ACCIONES DEL HEADER
+   ========================================================= */
+
+.header-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 18px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   CAMPANITA
+   ========================================================= */
+
+.notification-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    padding: 0;
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 50%;
+
+    background: var(--color-white);
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+    box-shadow: 0 2px 8px rgba(31, 45, 61, 0.05);
+
+    transition: all 0.2s ease;
+}
+
+.notification-button:hover {
+    background: var(--tint-primary);
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   USUARIO DEL HEADER
+   ========================================================= */
+
+.header-user {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+/* Avatar */
+.header-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Nombre */
+.header-user strong {
+    display: block;
+    margin-bottom: 2px;
+
+    color: var(--color-black);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Rol */
+.header-user span {
+    display: block;
+
+    color: var(--color-gray);
+    font-size: 11px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .dashboard-header {
+        align-items: flex-start !important;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .header-user > div:last-child {
+        display: none;
+    }
+
+    .notification-button {
+        width: 42px;
+        height: 42px;
+    }
+
+    .header-avatar {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+
+/* =========================================================
+   ID AUTOINCREMENTAL DE INCIDENCIA
+========================================================= */
+
+.incident-id-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--tint-primary);
+    color: var(--color-primary-dark);
+    border-radius: var(--radius-sm, 6px);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}

@@ -1,0 +1,256 @@
+/* =========================================
+   ESTILOS ESPECÍFICOS: DETALLE DE PROYECTO
+========================================= */
+.detail-bg {
+    background-color: var(--color-light);
+    padding: 0; /* Quitamos el padding por defecto para que el header ocupe todo el ancho */
+}
+
+/* Cabecera del proyecto */
+.project-top-header {
+    background-color: var(--color-white);
+    color: var(--color-black);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.project-title-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu-toggle-icon {
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--color-primary);
+}
+
+.project-title-area h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--color-primary-dark);
+}
+
+.project-id {
+    font-size: 0.85rem;
+    color: var(--color-gray);
+}
+
+.project-status-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.status-select {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    background: var(--color-light);
+}
+
+/* Pestañas (Tabs) */
+.project-tabs {
+    display: flex;
+    background-color: white;
+    border-bottom: 1px solid var(--color-border);
+    padding: 0 30px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 15px 25px;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--color-gray);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: var(--transition);
+}
+
+.tab-btn.active {
+    background-color: transparent;
+    color: var(--color-primary);
+    border-bottom: 3px solid var(--color-primary);
+}
+
+.tab-content {
+    display: none;
+    padding: 30px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Grid Layout */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.mt-20 { margin-top: 20px; }
+.h-100 { height: 100%; display: flex; flex-direction: column; }
+.d-flex-col { display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+
+/* Tarjetas (Cards) */
+.detail-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header-gray {
+    background-color: var(--color-white);
+    color: var(--color-primary-dark);
+    padding: 14px 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Fechas y Textos */
+.date-row, .contact-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    color: var(--color-black);
+}
+
+.contact-row {
+    justify-content: flex-start;
+    gap: 15px;
+    color: var(--color-black);
+    font-size: 0.9rem;
+}
+
+.line-below { border-bottom: 1px solid var(--color-border); margin-bottom: 15px; padding-bottom: 15px; }
+.line-above { border-top: 1px solid var(--color-border); margin-top: 15px; padding-top: 15px; }
+
+/* Barra de progreso */
+.progress-section { margin-top: 10px; }
+.progress-bar-container {
+    width: 100%;
+    height: 22px;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    margin: 10px 0;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background-color: var(--color-primary);
+}
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+.text-blue { color: var(--color-primary); }
+.text-gray { color: var(--color-gray); }
+
+/* Perfil Persona */
+.person-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.person-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--color-primary);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-light);
+}
+.person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.person-info { display: flex; flex-direction: column; }
+.person-info .role { font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; }
+.person-info strong { font-size: 1.1rem; color: var(--color-black); }
+
+/* Lista de Incidencias */
+.incidence-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.incidence-list li {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-black);
+}
+.incidence-date {
+    width: 100px;
+    font-weight: 500;
+    color: var(--color-primary);
+}
+
+/* Botón Naranja Grande */
+.button-container {
+    margin-top: 20px;
+    padding-top: 20px;
+    text-align: center;
+}
+.btn-register-incidence {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    width: 100%;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.btn-register-incidence:hover {
+    background-color: var(--color-primary-dark);
+    box-shadow: var(--shadow-md);
+}
+.btn-icon {
+    background-color: rgba(255,255,255,0.2);
+    color: var(--color-white);
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+/* Responsive básico */
+@media (max-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,606 @@
+* {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   CONTENIDO
+========================================================= */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    padding: 0 28px 35px;
+    background: var(--tint-primary);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.main-header {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    margin-bottom: 5px;
+}
+
+.header-title h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+.header-title p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--color-gray);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.notification-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-white);
+    color: var(--color-gray);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.notification-btn:hover {
+    background: var(--tint-primary);
+    border-color: var(--color-gray-light);
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.header-avatar {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.header-user > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.header-user strong {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+.header-user span {
+    font-size: 8px;
+    color: var(--color-gray);
+}
+
+/* =========================================================
+   CONTENIDO DE REPORTES
+========================================================= */
+
+.reports-content {
+    width: 100%;
+    padding: 10px 0 30px;
+}
+
+/* =========================================================
+   FILTROS
+========================================================= */
+
+.reports-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    background: var(--color-white);
+    border: 1px solid var(--tint-primary);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+    flex-wrap: wrap;
+}
+
+.report-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 190px;
+}
+
+.report-filter label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-gray);
+}
+
+.report-filter select {
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--tint-primary);
+    border-radius: 9px;
+    background: var(--color-white);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    color: var(--color-black);
+    outline: none;
+    cursor: pointer;
+}
+
+.report-filter select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(11, 94, 168, .10);
+}
+
+/* =========================================================
+   GENERAR
+========================================================= */
+
+.generate-report-btn {
+    height: 42px;
+    margin-left: auto;
+    padding: 0 18px;
+    border: none;
+    border-radius: 9px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.generate-report-btn:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   TÍTULOS
+========================================================= */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.section-title h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+.section-title p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--color-gray-light);
+}
+
+/* =========================================================
+   RESUMEN
+========================================================= */
+
+.report-summary {
+    margin-bottom: 24px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 90px;
+    padding: 18px;
+    background: var(--color-white);
+    border: 1px solid var(--tint-primary);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+    transition: all .2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(15, 23, 42, .07);
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 20px;
+}
+
+.summary-icon.projects {
+    background: var(--tint-primary);
+}
+
+.summary-icon.tasks {
+    background: var(--tint-success);
+}
+
+.summary-icon.progress {
+    background: var(--tint-primary);
+}
+
+.summary-icon.incidents {
+    background: var(--tint-warning);
+}
+
+.summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.summary-info span {
+    font-size: 11px;
+    color: var(--color-gray);
+}
+
+.summary-info strong {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+/* =========================================================
+   REPORTE
+========================================================= */
+
+.report-card {
+    width: 100%;
+    background: var(--color-white);
+    border: 1px solid var(--tint-primary);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+    overflow: hidden;
+}
+
+.report-card-header {
+    min-height: 82px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.report-card-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+.report-card-header p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--color-gray-light);
+}
+
+/* =========================================================
+   EXPORTAR
+========================================================= */
+
+.export-report-btn {
+    height: 40px;
+    padding: 0 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.export-report-btn:hover {
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+/* =========================================================
+   TABLA
+========================================================= */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+thead {
+    background: var(--tint-primary);
+}
+
+th {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-gray);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--tint-primary);
+    color: var(--color-black);
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background .2s ease;
+}
+
+tbody tr:hover {
+    background: var(--tint-primary);
+}
+
+.project-name {
+    color: var(--color-primary-dark);
+    font-weight: 600;
+}
+
+/* =========================================================
+   ESTADOS
+========================================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.status-progress {
+    background: var(--tint-primary);
+    color: var(--color-primary);
+}
+
+.status-planning {
+    background: var(--color-border);
+    color: var(--color-gray);
+}
+
+.status-completed {
+    background: var(--tint-success);
+    color: var(--color-success);
+}
+
+.status-delayed {
+    background: var(--tint-warning);
+    color: var(--color-warning);
+}
+
+/* =========================================================
+   AVANCE
+========================================================= */
+
+.progress-cell {
+    min-width: 150px;
+}
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.progress-info span {
+    font-size: 10px;
+    color: var(--color-gray);
+}
+
+.progress-info strong {
+    font-size: 10px;
+    color: var(--color-primary-dark);
+}
+
+.table-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--tint-primary);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.table-progress-bar {
+    height: 100%;
+    border-radius: 20px;
+    background: var(--color-primary);
+    transition: width .8s ease;
+}
+
+/* =========================================================
+   MENSAJE
+========================================================= */
+
+.report-message {
+    display: none;
+    margin: 15px 22px 20px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--tint-success);
+    color: var(--color-success);
+    font-size: 11px;
+}
+
+/* =========================================================
+   SIN RESULTADOS
+========================================================= */
+
+.empty-row {
+    text-align: center;
+    padding: 40px !important;
+    color: var(--color-gray-light);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 0 18px 30px;
+    }
+
+    .main-header {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .header-user > div:last-child {
+        display: none;
+    }
+
+    .reports-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .report-filter {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .generate-report-btn {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .report-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .export-report-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-title h1 {
+        font-size: 20px;
+    }
+}
+/* =========================================================
+   CERRAR SESIÓN (agregado: esta sección no tenía estilos)
+========================================================= */
+
+.sidebar-footer {
+    padding: 14px;
+    border-top: 1px solid var(--tint-primary);
+}
+
+.logout-btn {
+    width: 100%;
+
+    min-height: 44px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 0 13px;
+
+    border-radius: 8px;
+
+    color: var(--color-danger);
+
+    font-family: 'Poppins', sans-serif;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: var(--tint-danger);
+    color: var(--color-danger);
+}
+
+.logout-icon {
+    font-size: 15px;
+}

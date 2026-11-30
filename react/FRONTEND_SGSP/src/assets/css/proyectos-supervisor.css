@@ -1,0 +1,963 @@
+/* =========================================================
+   SGSP - PROYECTOS DEL SUPERVISOR
+========================================================= */
+
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+========================================================= */
+
+.main-content {
+    padding: 25px 35px;
+    min-height: 100vh;
+    background: var(--tint-primary);
+}
+
+
+/* =========================================================
+   ENCABEZADO
+========================================================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-title h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+}
+
+.page-title p {
+    margin: 0;
+    color: var(--color-gray);
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   PARTE DERECHA DEL ENCABEZADO
+========================================================= */
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+
+/* =========================================================
+   BOTÓN NOTIFICACIONES
+========================================================= */
+
+.notification-button {
+    width: 54px;
+    height: 54px;
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 50%;
+
+    background: var(--color-white);
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+    box-shadow: 0 3px 10px rgba(31, 55, 80, 0.08);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.notification-button:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 18px rgba(31, 55, 80, 0.14);
+}
+
+
+/* =========================================================
+   PERFIL
+========================================================= */
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.user-avatar {
+    width: 54px;
+    height: 54px;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.user-data {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-data strong {
+    color: var(--color-primary-dark);
+    font-size: 15px;
+}
+
+.user-data span {
+    color: var(--color-gray);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   ESTADÍSTICAS
+========================================================= */
+
+.project-stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 25px;
+
+    margin-bottom: 35px;
+}
+
+
+.project-stat-card {
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 16px;
+
+    padding: 25px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    box-shadow:
+        0 5px 16px rgba(35, 55, 75, 0.07);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.project-stat-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 12px 25px rgba(35, 55, 75, 0.12);
+}
+
+
+/* =========================================================
+   ICONOS DE ESTADÍSTICAS
+========================================================= */
+
+.project-stat-icon {
+    width: 58px;
+    height: 58px;
+
+    border-radius: 13px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 25px;
+
+    flex-shrink: 0;
+}
+
+.project-stat-icon.blue {
+    background: var(--tint-primary);
+}
+
+.project-stat-icon.green {
+    background: var(--tint-success);
+}
+
+.project-stat-icon.orange {
+    background: var(--tint-warning);
+}
+
+.project-stat-icon.purple {
+    background: var(--tint-purple);
+}
+
+
+.project-stat-card span {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--color-gray);
+
+    font-size: 14px;
+}
+
+.project-stat-card strong {
+    display: block;
+
+    color: var(--color-primary-dark);
+
+    font-size: 29px;
+
+    line-height: 1;
+}
+
+
+/* =========================================================
+   CONTENEDOR DE PROYECTOS
+========================================================= */
+
+.projects-container {
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 18px rgba(35, 55, 75, 0.07);
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   ENCABEZADO DE PROYECTOS
+========================================================= */
+
+.projects-header {
+    padding: 27px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.projects-header h2 {
+    margin: 0 0 6px;
+
+    color: var(--color-primary-dark);
+
+    font-size: 21px;
+}
+
+.projects-header p {
+    margin: 0;
+
+    color: var(--color-gray);
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   BUSCADOR
+========================================================= */
+
+.project-search {
+    width: 280px;
+
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 9px;
+
+    background: var(--color-white);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.project-search:focus-within {
+    border-color: var(--color-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(22, 113, 185, 0.10);
+}
+
+.project-search span {
+    font-size: 17px;
+}
+
+.project-search input {
+    width: 100%;
+
+    border: none;
+    outline: none;
+
+    color: var(--color-primary-dark);
+
+    font-family: inherit;
+
+    font-size: 13px;
+}
+
+.project-search input::placeholder {
+    color: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   FILTROS
+========================================================= */
+
+.project-filters {
+    padding: 18px 30px;
+
+    display: flex;
+
+    gap: 10px;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.filter-button {
+    padding: 9px 17px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 20px;
+
+    background: var(--color-white);
+
+    color: var(--color-gray);
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.filter-button:hover {
+    transform: translateY(-2px);
+
+    border-color: var(--color-primary);
+
+    color: var(--color-primary);
+}
+
+.filter-button.active {
+    background: var(--color-primary);
+
+    border-color: var(--color-primary);
+
+    color: var(--color-white);
+}
+
+
+/* =========================================================
+   GRID DE PROYECTOS
+========================================================= */
+
+.projects-grid {
+    padding: 30px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 25px;
+}
+
+
+/* =========================================================
+   TARJETA DEL PROYECTO
+========================================================= */
+
+.project-card {
+    padding: 25px;
+
+    border: 1px solid var(--tint-primary);
+
+    border-radius: 14px;
+
+    background: var(--color-white);
+
+    box-shadow:
+        0 3px 12px rgba(35, 55, 75, 0.05);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+
+    animation: projectCardIn 0.45s ease both;
+}
+
+.project-card:hover {
+    transform: translateY(-6px);
+
+    border-color: var(--color-gray-light);
+
+    box-shadow:
+        0 14px 30px rgba(35, 55, 75, 0.12);
+}
+
+
+/* =========================================================
+   ANIMACIÓN DE TARJETAS
+========================================================= */
+
+@keyframes projectCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   ENCABEZADO TARJETA
+========================================================= */
+
+.project-card-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.project-icon {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 12px;
+
+    background: var(--tint-primary);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 23px;
+}
+
+
+/* =========================================================
+   ESTADOS
+========================================================= */
+
+.status {
+    padding: 7px 12px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+.status-progress {
+    background: var(--tint-primary);
+    color: var(--color-primary);
+}
+
+.status-warning {
+    background: var(--tint-warning);
+    color: var(--color-warning);
+}
+
+.status-completed {
+    background: var(--tint-success);
+    color: var(--color-success);
+}
+
+
+/* =========================================================
+   INFORMACIÓN PRINCIPAL
+========================================================= */
+
+.project-card h3 {
+    margin: 0 0 8px;
+
+    color: var(--color-primary-dark);
+
+    font-size: 18px;
+}
+
+.project-location {
+    margin: 0 0 22px;
+
+    color: var(--color-gray);
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   DETALLES
+========================================================= */
+
+.project-details {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 15px;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.project-details span {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+}
+
+.project-details strong {
+    color: var(--color-primary);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   PROGRESO
+========================================================= */
+
+.project-progress {
+    padding: 20px 0;
+}
+
+.progress-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 9px;
+}
+
+.progress-header span {
+    color: var(--color-gray);
+
+    font-size: 12px;
+}
+
+.progress-header strong {
+    color: var(--color-primary-dark);
+
+    font-size: 12px;
+}
+
+
+/* BARRA */
+
+.progress {
+    width: 100%;
+
+    height: 7px;
+
+    background: var(--tint-primary);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: var(--color-primary);
+
+    transition:
+        width 1s ease;
+}
+
+.warning-bar {
+    background: var(--color-warning);
+}
+
+.completed-bar {
+    background: var(--color-success);
+}
+
+
+/* =========================================================
+   PIE DE TARJETA (Actualizado con los 2 botones)
+========================================================= */
+
+.project-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+}
+
+.project-footer > span {
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+.project-footer-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.view-project {
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-white);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.view-project:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+}
+
+.quick-view-btn {
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.quick-view-btn:hover {
+    background: var(--tint-primary);
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   MODAL DE VISTA RÁPIDA
+========================================================= */
+
+.project-modal {
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(24, 40, 58, 0.45);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 3000;
+
+    padding: 20px;
+}
+
+.project-modal.show {
+    display: flex;
+
+    animation: modalBackground 0.25s ease;
+}
+
+
+@keyframes modalBackground {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+
+/* =========================================================
+   CONTENIDO MODAL
+========================================================= */
+
+.modal-content {
+    width: 100%;
+
+    max-width: 480px;
+
+    padding: 35px;
+
+    position: relative;
+
+    background: var(--color-white);
+
+    border-radius: 17px;
+
+    box-shadow:
+        0 20px 50px rgba(20, 40, 60, 0.22);
+
+    text-align: center;
+
+    animation: modalIn 0.3s ease;
+}
+
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================================
+   CERRAR MODAL
+========================================================= */
+
+.modal-close {
+    position: absolute;
+
+    top: 15px;
+    right: 17px;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: var(--tint-primary);
+
+    color: var(--color-gray);
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.modal-close:hover {
+    background: var(--tint-primary);
+    color: var(--color-danger);
+}
+
+
+/* =========================================================
+   ICONO MODAL
+========================================================= */
+
+.modal-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 18px;
+
+    border-radius: 15px;
+
+    background: var(--tint-primary);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 29px;
+}
+
+
+/* =========================================================
+   TEXTO MODAL
+========================================================= */
+
+.modal-content h2 {
+    margin: 0 0 8px;
+
+    color: var(--color-primary-dark);
+
+    font-size: 22px;
+}
+
+.modal-content > p {
+    margin: 0 0 25px;
+
+    color: var(--color-gray);
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   INFORMACIÓN MODAL
+========================================================= */
+
+.modal-info {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+}
+
+.modal-info div {
+    padding: 15px;
+
+    border-radius: 10px;
+
+    background: var(--tint-primary);
+}
+
+.modal-info span {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+}
+
+.modal-info strong {
+    color: var(--color-primary-dark);
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   BOTÓN MODAL
+========================================================= */
+
+.modal-button {
+    width: 100%;
+
+    padding: 12px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: var(--color-primary);
+
+    color: var(--color-white);
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.modal-button:hover {
+    background: var(--color-primary);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+    .main-content {
+        margin-left: 300px;
+        padding: 35px 30px;
+    }
+    .project-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 850px) {
+    .main-content {
+        margin-left: 0;
+        padding: 25px 20px;
+    }
+    .project-stats {
+        grid-template-columns: 1fr;
+    }
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+    .projects-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    .project-search {
+        width: 100%;
+    }
+    .topbar {
+        align-items: flex-start;
+    }
+    .user-data {
+        display: none;
+    }
+}

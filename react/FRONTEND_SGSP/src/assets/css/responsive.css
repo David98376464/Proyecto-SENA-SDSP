@@ -1,0 +1,273 @@
+/* =========================================================
+   SGSP · RESPONSIVE GLOBAL
+   Une el comportamiento responsive de TODAS las pantallas
+   (login + dashboards con sidebar). No reemplaza los ajustes
+   ya hechos dentro de cada página; solo resuelve lo que faltaba
+   a nivel de estructura: el sidebar fijo que no se adaptaba.
+========================================================= */
+
+/* ---------------------------------------------------------
+   0. Base segura para evitar scroll horizontal en cualquier
+      dispositivo
+--------------------------------------------------------- */
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.dashboard-container {
+    max-width: 100vw;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ---------------------------------------------------------
+   1. LOGIN — apila los paneles en tablet/móvil
+--------------------------------------------------------- */
+
+@media (max-width: 900px) {
+
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left,
+    .login-right {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .login-right {
+        padding: 40px 20px;
+        min-height: 260px;
+    }
+
+    .overlay {
+        position: relative;
+        padding: 40px 20px;
+    }
+
+    .hero-content h2 {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .login-left {
+        padding: 40px 24px;
+    }
+
+    .login-header h1 {
+        font-size: 28px;
+    }
+
+    .roles {
+        flex-direction: column;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   2. BOTÓN HAMBURGUESA (inyectado por responsive-nav.js)
+--------------------------------------------------------- */
+
+.sgsp-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 1000;
+
+    width: 42px;
+    height: 42px;
+
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    box-shadow: var(--shadow-md, 0 2px 10px rgba(0,0,0,.15));
+
+    font-size: 20px;
+    line-height: 1;
+    color: var(--color-primary-dark);
+
+    cursor: pointer;
+}
+
+.sgsp-menu-toggle:hover {
+    background: var(--tint-primary);
+    border-color: var(--color-primary);
+}
+
+/* Fila que envuelve el título + botón, para que el header
+   no se rompa cuando aparece el botón hamburguesa */
+.sgsp-header-row {
+    display: flex;
+    align-items: center;
+}
+
+/* Fondo oscuro detrás del sidebar cuando está abierto en móvil */
+.sgsp-overlay {
+    display: none;
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 998;
+    background: rgba(15, 23, 42, .45);
+}
+
+.sgsp-overlay.show {
+    display: block;
+}
+
+
+/* ---------------------------------------------------------
+   3. SIDEBAR RESPONSIVE (tablet y móvil ≤1024px)
+      El sidebar deja de ocupar espacio en el layout y se
+      convierte en un panel deslizante (off-canvas).
+--------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+
+    .sgsp-menu-toggle {
+        display: inline-flex;
+    }
+
+    .dashboard-container {
+        display: block;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999;
+
+        width: 280px !important;
+        min-width: 280px !important;
+
+        height: 100vh;
+        min-height: 100vh;
+
+        transform: translateX(-105%);
+
+        transition: transform .28s ease;
+
+        box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.sgsp-open {
+        transform: translateX(0);
+    }
+
+    /* Algunas páginas (empleado) ocultaban las etiquetas de texto
+       del menú en pantallas chicas para dejar solo iconos; como
+       ahora el sidebar es un panel deslizable de ancho completo,
+       restauramos las etiquetas para que se lea bien */
+    .sidebar .logo-text,
+    .sidebar .menu-item span:last-child,
+    .sidebar .sidebar-logo span {
+        display: inline-block !important;
+    }
+
+    .sidebar .menu-item {
+        justify-content: flex-start !important;
+        padding: 10px 14px !important;
+    }
+
+    .main-content {
+        width: 100% !important;
+        margin-left: 0 !important;
+        min-height: 100vh;
+        padding-top: 68px !important;
+    }
+
+    .dashboard-header {
+        flex-wrap: wrap;
+        row-gap: 14px;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   4. AJUSTES FINOS PARA MÓVIL (≤600px)
+--------------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .main-content {
+        padding: 68px 16px 16px !important;
+    }
+
+    .dashboard-header h1 {
+        font-size: 20px;
+    }
+
+    .dashboard-header p {
+        font-size: 13px;
+    }
+
+    .header-user span:not(.header-avatar) {
+        display: none;
+    }
+
+    [class*="stats-grid"],
+    [class*="cards-grid"],
+    [class*="summary-grid"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    [class$="-modal"],
+    [class*="modal-overlay"] {
+        padding: 10px !important;
+    }
+
+    [class$="-modal-content"],
+    [class*="modal-content"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92vh !important;
+    }
+
+    table {
+        font-size: 13px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   5. TABLET INTERMEDIA (601px – 1024px): más aire, 2 columnas
+--------------------------------------------------------- */
+
+@media (min-width: 601px) and (max-width: 1024px) {
+
+    [class*="stats-grid"],
+    [class*="cards-grid"],
+    [class*="summary-grid"] {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   6. Salvaguarda universal: cualquier tabla que no tenga ya
+      su propio contenedor con scroll, la sigue teniendo
+--------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+
+    table {
+        min-width: 640px;
+    }
+}

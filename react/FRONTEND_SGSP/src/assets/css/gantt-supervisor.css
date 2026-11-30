@@ -1,0 +1,1280 @@
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--tint-primary);
+    color: var(--color-primary-dark);
+}
+
+
+/* =========================================================
+   CONTENEDOR GENERAL
+========================================================= */
+
+.dashboard-container {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.dashboard-container > .sidebar {
+    width: 306px !important;
+    min-width: 306px !important;
+    max-width: 306px !important;
+
+    height: 100vh !important;
+    min-height: 100vh !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    flex-shrink: 0 !important;
+
+    background: var(--color-white);
+    border-right: 1px solid var(--tint-primary);
+
+    overflow: hidden !important;
+}
+
+
+/* =========================================================
+   LOGO DEL SIDEBAR
+========================================================= */
+
+.dashboard-container > .sidebar > .sidebar-logo {
+    width: 100%;
+
+    height: 102px !important;
+    min-height: 102px !important;
+
+    padding: 10px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0 !important;
+
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+
+    overflow: hidden !important;
+}
+
+.dashboard-container > .sidebar > .sidebar-logo img {
+    width: 85px;
+    height: auto;
+
+    object-fit: contain;
+    display: block;
+}
+
+
+/* =========================================================
+   MENÚ DEL SIDEBAR
+   ESTE ES EL ÚNICO ELEMENTO QUE TENDRÁ SCROLL
+========================================================= */
+
+.dashboard-container > .sidebar > .sidebar-menu {
+    width: 100%;
+
+    flex: 1 1 auto !important;
+
+    min-height: 0 !important;
+    height: auto !important;
+
+    padding: 10px 10px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+
+/* =========================================================
+   SCROLL DEL MENÚ
+========================================================= */
+
+.dashboard-container > .sidebar > .sidebar-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dashboard-container > .sidebar > .sidebar-menu::-webkit-scrollbar-track {
+    background: var(--tint-primary);
+}
+
+.dashboard-container > .sidebar > .sidebar-menu::-webkit-scrollbar-thumb {
+    background: var(--color-gray-light);
+    border-radius: 10px;
+}
+
+.dashboard-container > .sidebar > .sidebar-menu::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   SECCIONES DEL MENÚ
+========================================================= */
+
+.menu-section {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.menu-title {
+    margin: 18px 15px 8px;
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+}
+
+
+/* =========================================================
+   ELEMENTOS DEL MENÚ
+========================================================= */
+
+.menu-item {
+    width: 100%;
+    height: 58px;
+
+    padding: 0 20px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    border-radius: 10px;
+
+    text-decoration: none;
+
+    color: var(--color-black);
+
+    font-size: 15px;
+    font-weight: 400;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* =========================================================
+   ICONOS DEL MENÚ
+========================================================= */
+
+.menu-icon {
+    width: 22px;
+    min-width: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.menu-item:hover {
+    background: var(--tint-primary);
+    color: var(--color-primary);
+}
+
+
+/* =========================================================
+   ELEMENTO ACTIVO
+========================================================= */
+
+.menu-item.active {
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   PARTE INFERIOR
+   CERRAR SESIÓN SIEMPRE ABAJO
+========================================================= */
+
+.dashboard-container > .sidebar > .sidebar-bottom {
+    width: 100%;
+
+    min-height: 78px;
+
+    padding: 10px;
+
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0 !important;
+
+    margin-top: 0 !important;
+
+    background: var(--color-white);
+
+    border-top: 1px solid var(--tint-primary);
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   CERRAR SESIÓN
+========================================================= */
+
+.logout {
+    color: var(--color-danger);
+}
+
+.logout:hover {
+    color: var(--color-danger);
+    background: var(--tint-danger);
+}
+
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+========================================================= */
+
+.dashboard-container > .main-content {
+    flex: 1 1 auto !important;
+
+    width: calc(100% - 306px);
+    max-width: calc(100% - 306px);
+
+    min-width: 0 !important;
+
+    height: 100vh;
+    min-height: 100vh;
+
+    padding: 25px 35px;
+
+    background: var(--tint-primary);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+
+/* =========================================================
+   SCROLL DEL CONTENIDO PRINCIPAL
+========================================================= */
+
+.dashboard-container > .main-content::-webkit-scrollbar {
+    width: 7px;
+}
+
+.dashboard-container > .main-content::-webkit-scrollbar-track {
+    background: var(--tint-primary);
+}
+
+.dashboard-container > .main-content::-webkit-scrollbar-thumb {
+    background: var(--color-gray-light);
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.main-header {
+    width: 100%;
+
+    min-height: 82px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 0;
+
+    margin-bottom: 8px;
+
+    gap: 25px;
+}
+
+.header-title {
+    min-width: 0;
+}
+
+.header-title h1 {
+    margin: 0;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    color: var(--color-primary-dark);
+}
+
+.header-title p {
+    margin: 5px 0 0;
+
+    color: var(--color-gray);
+
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   ACCIONES DEL HEADER
+========================================================= */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   NOTIFICACIONES
+========================================================= */
+
+.notification-btn {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 50%;
+
+    background: var(--color-white);
+
+    color: var(--color-gray);
+
+    font-size: 20px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 10px rgba(31, 55, 80, 0.08);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.notification-btn:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 18px rgba(31, 55, 80, 0.14);
+}
+
+
+/* =========================================================
+   USUARIO
+========================================================= */
+
+.header-user {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+.header-avatar {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+.header-user > div:last-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+.header-user strong {
+    color: var(--color-primary-dark);
+
+    font-size: 14px;
+}
+
+.header-user span {
+    color: var(--color-gray);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   CONTROLES DEL GANTT
+========================================================= */
+
+.gantt-controls {
+    width: 100%;
+
+    display: flex;
+    align-items: flex-end;
+
+    gap: 15px;
+
+    padding: 18px 20px;
+
+    margin-bottom: 22px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 18px rgba(35, 55, 75, 0.07);
+}
+
+
+/* =========================================================
+   GRUPOS DE CONTROL
+========================================================= */
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    min-width: 220px;
+}
+
+.control-group label {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--color-gray);
+}
+
+.control-group select {
+    width: 100%;
+    height: 44px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 9px;
+
+    background: var(--color-white);
+    color: var(--color-black);
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+.control-group select:focus {
+    border-color: var(--color-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(22, 113, 185, 0.10);
+}
+
+
+/* =========================================================
+   BOTÓN ACTUALIZAR
+========================================================= */
+
+.update-gantt-btn {
+    height: 44px;
+
+    margin-left: auto;
+
+    padding: 0 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.update-gantt-btn:hover {
+    background: var(--color-primary);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   RESUMEN DEL PROYECTO
+========================================================= */
+
+.project-summary {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 30px;
+
+    padding: 22px 25px;
+
+    margin-bottom: 25px;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 18px rgba(35, 55, 75, 0.07);
+}
+
+.project-summary-info {
+    min-width: 0;
+}
+
+.summary-label {
+    font-size: 11px;
+    color: var(--color-gray);
+}
+
+.project-summary h2 {
+    margin: 4px 0 4px;
+
+    font-size: 20px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.project-summary p {
+    margin: 0;
+
+    font-size: 12px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   PROGRESO DEL PROYECTO
+========================================================= */
+
+.project-progress {
+    width: 300px;
+
+    flex-shrink: 0;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 8px;
+}
+
+.progress-header span {
+    font-size: 11px;
+    color: var(--color-gray);
+}
+
+.progress-header strong {
+    font-size: 13px;
+    color: var(--color-primary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+
+    background: var(--tint-primary);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background: var(--color-primary);
+
+    border-radius: 20px;
+
+    transition: width 0.8s ease;
+}
+
+
+/* =========================================================
+   TARJETA GANTT
+========================================================= */
+
+.gantt-card {
+    width: 100%;
+
+    background: var(--color-white);
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 5px 18px rgba(35, 55, 75, 0.07);
+}
+
+
+/* =========================================================
+   HEADER DEL GANTT
+========================================================= */
+
+.gantt-card-header {
+    min-height: 100px;
+
+    padding: 25px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.gantt-card-header h2 {
+    margin: 0 0 6px;
+
+    font-size: 21px;
+    font-weight: 600;
+
+    color: var(--color-primary-dark);
+}
+
+.gantt-card-header p {
+    margin: 0;
+
+    font-size: 14px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   LEYENDA
+========================================================= */
+
+.gantt-legend {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    flex-shrink: 0;
+}
+
+.gantt-legend span {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    font-size: 12px;
+
+    color: var(--color-gray);
+
+    white-space: nowrap;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+
+    display: inline-block;
+
+    border-radius: 50%;
+}
+
+.legend-dot.completed {
+    background: var(--color-success);
+}
+
+.legend-dot.progress {
+    background: var(--color-primary);
+}
+
+.legend-dot.pending {
+    background: var(--color-gray-light);
+}
+
+
+/* =========================================================
+   CONTENEDOR GANTT
+========================================================= */
+
+.gantt-container {
+    width: 100%;
+
+    display: flex;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.gantt-react-root {
+    display: flex;
+    width: 100%;
+}
+
+
+/* =========================================================
+   SCROLL HORIZONTAL DEL GANTT
+========================================================= */
+
+.gantt-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.gantt-container::-webkit-scrollbar-track {
+    background: var(--tint-primary);
+}
+
+.gantt-container::-webkit-scrollbar-thumb {
+    background: var(--color-gray-light);
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   COLUMNA DE TAREAS
+========================================================= */
+
+.task-column {
+    width: 335px;
+    min-width: 335px;
+
+    flex-shrink: 0;
+
+    background: var(--color-white);
+
+    border-right: 1px solid var(--tint-primary);
+}
+
+
+/* =========================================================
+   CABECERA TAREA
+========================================================= */
+
+.task-header {
+    height: 64px;
+
+    padding: 0 24px;
+
+    display: flex;
+    align-items: center;
+
+    background: var(--tint-primary);
+
+    border-bottom: 1px solid var(--tint-primary);
+
+    color: var(--color-black);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   FILA DE TAREA
+========================================================= */
+
+.task-row {
+    height: 76px;
+
+    padding: 0 24px;
+
+    display: flex;
+    align-items: center;
+
+    border-bottom: 1px solid var(--tint-primary);
+
+    background: var(--color-white);
+}
+
+.task-info {
+    width: 100%;
+
+    min-width: 0;
+}
+
+.task-name {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--color-primary-dark);
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.task-status {
+    font-size: 11px;
+
+    color: var(--color-gray);
+}
+
+
+/* =========================================================
+   COLUMNA DE TIEMPO
+========================================================= */
+
+.timeline-column {
+    flex: 1 1 auto;
+
+    min-width: 1000px;
+
+    background: var(--color-white);
+}
+
+
+/* =========================================================
+   HEADER DEL TIMELINE
+========================================================= */
+
+.timeline-header {
+    height: 64px;
+
+    display: grid;
+
+    background: var(--tint-primary);
+
+    border-bottom: 1px solid var(--tint-primary);
+}
+
+.timeline-period {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-right: 1px solid var(--tint-primary);
+
+    color: var(--color-gray);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   CUERPO DEL TIMELINE
+========================================================= */
+
+.timeline-body {
+    position: relative;
+
+    background: var(--color-white);
+}
+
+
+/* =========================================================
+   FILAS DEL TIMELINE
+========================================================= */
+
+.timeline-row {
+    position: relative;
+
+    height: 76px;
+
+    border-bottom: 1px solid var(--tint-primary);
+
+    background-image:
+        linear-gradient(
+            to right,
+            var(--tint-primary) 1px,
+            transparent 1px
+        );
+
+    background-size: 100px 100%;
+}
+
+
+/* =========================================================
+   BARRAS DEL GANTT
+========================================================= */
+
+.timeline-bar {
+    position: absolute;
+
+    top: 26px;
+
+    height: 24px;
+
+    min-width: 30px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease;
+
+    z-index: 2;
+}
+
+.timeline-bar:hover {
+    transform: translateY(-2px);
+
+    opacity: 0.9;
+}
+
+.timeline-bar.completed {
+    background: var(--color-success);
+}
+
+.timeline-bar.progress {
+    background: var(--color-primary);
+}
+
+.timeline-bar.pending {
+    background: var(--color-gray-light);
+}
+
+.timeline-bar.delayed {
+    background: var(--color-warning);
+}
+
+
+/* =========================================================
+   MENSAJE
+========================================================= */
+
+.gantt-message {
+    display: none;
+
+    width: 100%;
+
+    margin-top: 15px;
+
+    padding: 12px 16px;
+
+    border-radius: 9px;
+
+    background: var(--tint-success);
+
+    color: var(--color-success);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   RESPONSIVE — 1200px
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .dashboard-container > .sidebar {
+        width: 300px !important;
+        min-width: 300px !important;
+        max-width: 300px !important;
+    }
+
+    .dashboard-container > .main-content {
+        width: calc(100% - 300px);
+        max-width: calc(100% - 300px);
+
+        padding: 25px;
+    }
+
+    .project-summary {
+        align-items: flex-start;
+    }
+
+    .project-progress {
+        width: 260px;
+    }
+
+    .gantt-legend {
+        gap: 12px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — 950px
+========================================================= */
+
+@media (max-width: 950px) {
+
+    .dashboard-container > .sidebar {
+        width: 240px !important;
+        min-width: 240px !important;
+        max-width: 240px !important;
+    }
+
+    .dashboard-container > .main-content {
+        width: calc(100% - 240px);
+        max-width: calc(100% - 240px);
+
+        padding: 20px;
+    }
+
+    .header-title h1 {
+        font-size: 28px;
+    }
+
+    .header-title p {
+        font-size: 13px;
+    }
+
+    .project-summary {
+        flex-direction: column;
+    }
+
+    .project-progress {
+        width: 100%;
+    }
+
+    .gantt-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gantt-legend {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — 750px
+========================================================= */
+
+@media (max-width: 750px) {
+
+    .dashboard-container {
+        overflow: hidden;
+    }
+
+    .dashboard-container > .sidebar {
+        width: 72px !important;
+        min-width: 72px !important;
+        max-width: 72px !important;
+    }
+
+    .dashboard-container > .main-content {
+        width: calc(100% - 72px);
+        max-width: calc(100% - 72px);
+
+        padding: 18px;
+    }
+
+    .sidebar-logo {
+        padding: 0 !important;
+        justify-content: center !important;
+    }
+
+    .logo-text,
+    .menu-item > span:not(.menu-icon),
+    .menu-title {
+        display: none;
+    }
+
+    .menu-item {
+        justify-content: center;
+
+        padding: 0;
+
+        gap: 0;
+    }
+
+    .menu-icon {
+        width: 100%;
+        font-size: 18px;
+    }
+
+    .sidebar-bottom {
+        padding: 8px !important;
+    }
+
+    .header-user > div:last-child {
+        display: none;
+    }
+
+    .main-header {
+        align-items: flex-start;
+
+        gap: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 24px;
+    }
+
+    .header-title p {
+        font-size: 12px;
+    }
+
+    .notification-btn {
+        width: 46px;
+        height: 46px;
+    }
+
+    .header-avatar {
+        width: 46px;
+        height: 46px;
+    }
+
+    .gantt-controls {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .control-group {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .update-gantt-btn {
+        width: 100%;
+
+        margin-left: 0;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — 550px
+========================================================= */
+
+@media (max-width: 550px) {
+
+    .dashboard-container > .sidebar {
+        width: 64px !important;
+        min-width: 64px !important;
+        max-width: 64px !important;
+    }
+
+    .dashboard-container > .main-content {
+        width: calc(100% - 64px);
+        max-width: calc(100% - 64px);
+
+        padding: 15px;
+    }
+
+    .main-header {
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+
+        justify-content: flex-end;
+    }
+
+    .header-title h1 {
+        font-size: 21px;
+    }
+
+    .project-summary {
+        padding: 20px;
+    }
+
+    .project-summary h2 {
+        font-size: 17px;
+    }
+
+    .gantt-card-header {
+        padding: 20px;
+    }
+
+    .gantt-card-header h2 {
+        font-size: 18px;
+    }
+
+    .gantt-card-header p {
+        font-size: 12px;
+    }
+
+    .gantt-legend {
+        gap: 10px;
+    }
+
+    .gantt-legend span {
+        font-size: 10px;
+    }
+}

@@ -1,0 +1,804 @@
+/* =========================================================
+   SGSP - TAREAS SUPERVISOR
+   Estilos específicos para tareas-supervisor.html
+   ========================================================= */
+
+/* ---------- CONTENEDOR PRINCIPAL ---------- */
+
+.tasks-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+/* ---------- BUSCADOR ---------- */
+
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+}
+
+.search-box input {
+    width: 100%;
+    height: 46px;
+    padding: 0 18px 0 46px;
+    border: 1px solid var(--tint-primary);
+    border-radius: 10px;
+    background: var(--color-white);
+    color: var(--color-black);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.search-box input::placeholder {
+    color: var(--color-gray);
+}
+
+.search-box input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.10);
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* ---------- SELECTORES ---------- */
+
+.tasks-toolbar select {
+    height: 46px;
+    min-width: 180px;
+    padding: 0 38px 0 15px;
+    border: 1px solid var(--tint-primary);
+    border-radius: 10px;
+    background-color: var(--color-white);
+    color: var(--color-black);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.tasks-toolbar select:hover {
+    border-color: var(--color-gray-light);
+}
+
+.tasks-toolbar select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.10);
+}
+
+/* ---------- PANEL ---------- */
+
+.tasks-panel {
+    background: var(--color-white);
+    border-radius: 14px;
+    border: 1px solid var(--tint-primary);
+    box-shadow: 0 3px 15px rgba(31, 45, 61, 0.06);
+    overflow: hidden;
+}
+
+/* ---------- HEADER DEL PANEL ---------- */
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 25px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.panel-header h2 {
+    margin: 0 0 5px;
+    color: var(--color-black);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.panel-header p {
+    margin: 0;
+    color: var(--color-gray);
+    font-size: 13px;
+}
+
+.task-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 85px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 20px;
+    background: var(--tint-primary);
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- TABLA ---------- */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#tasksTable {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    font-family: 'Poppins', sans-serif;
+}
+
+#tasksTable thead {
+    background: var(--tint-primary);
+}
+
+#tasksTable th {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--tint-primary);
+    color: var(--color-gray);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+#tasksTable td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--tint-primary);
+    color: var(--color-black);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#tasksTable tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+#tasksTable tbody tr:hover {
+    background: var(--tint-primary);
+}
+
+#tasksTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---------- NOMBRE DE TAREA ---------- */
+
+.task-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.task-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--tint-primary);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.task-name strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--color-black);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.task-name span {
+    display: block;
+    color: var(--color-gray);
+    font-size: 11px;
+}
+
+/* ---------- PRIORIDADES ---------- */
+
+.priority,
+.status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Alta */
+.priority.high {
+    background: var(--tint-danger);
+    color: var(--color-danger);
+}
+
+/* Media */
+.priority.medium {
+    background: var(--tint-warning);
+    color: var(--color-warning);
+}
+
+/* Baja */
+.priority.low {
+    background: var(--tint-success);
+    color: var(--color-success);
+}
+
+/* ---------- ESTADOS ---------- */
+
+/* Pendiente */
+.status.pending {
+    background: var(--tint-warning);
+    color: var(--color-warning);
+}
+
+/* En progreso */
+.status.active {
+    background: var(--tint-primary);
+    color: var(--color-primary);
+}
+
+/* Completada */
+.status.completed {
+    background: var(--tint-success);
+    color: var(--color-success);
+}
+
+/* Confirmada (revisada y aprobada por el supervisor) */
+.status.confirmed {
+    background: var(--tint-primary);
+    color: var(--color-primary-dark);
+}
+
+/* Devuelta (el supervisor la envía de vuelta al empleado) */
+.status.returned {
+    background: var(--tint-danger);
+    color: var(--color-danger);
+}
+
+/* ---------- BOTONES DE REVISIÓN RÁPIDA ---------- */
+
+.btn-confirm-task,
+.btn-return-task {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-confirm-task {
+    background: var(--tint-success);
+    color: var(--color-success);
+}
+
+.btn-confirm-task:hover {
+    background: var(--color-success);
+    color: var(--color-white);
+}
+
+.btn-return-task {
+    background: var(--tint-danger);
+    color: var(--color-danger);
+}
+
+.btn-return-task:hover {
+    background: var(--color-danger);
+    color: var(--color-white);
+}
+
+/* ---------- ACCIONES ---------- */
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.action-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--tint-primary);
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-gray);
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-buttons button:hover {
+    border-color: var(--color-primary);
+    background: var(--tint-primary);
+    color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+.action-buttons button:active {
+    transform: translateY(0);
+}
+
+/* ---------- MENSAJE SIN RESULTADOS ---------- */
+
+.no-results-row td {
+    padding: 45px 20px !important;
+    text-align: center !important;
+}
+
+.no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--color-gray);
+}
+
+.no-results-icon {
+    font-size: 30px;
+    opacity: 0.7;
+}
+
+.no-results strong {
+    color: var(--color-black);
+    font-size: 14px;
+}
+
+.no-results span {
+    font-size: 12px;
+}
+
+/* =========================================================
+   MODALES
+   ========================================================= */
+
+.sgsp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(25, 35, 45, 0.45);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s ease;
+}
+
+.sgsp-modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sgsp-modal {
+    width: min(520px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--color-white);
+    border-radius: 15px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+    transform: translateY(15px) scale(0.98);
+    transition: transform 0.25s ease;
+}
+
+.sgsp-modal-overlay.show .sgsp-modal {
+    transform: translateY(0) scale(1);
+}
+
+.sgsp-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.sgsp-modal-header h3 {
+    margin: 0;
+    color: var(--color-black);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.sgsp-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: var(--tint-primary);
+    color: var(--color-gray);
+    font-size: 19px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sgsp-modal-close:hover {
+    background: var(--tint-primary);
+    color: var(--color-black);
+}
+
+.sgsp-modal-body {
+    padding: 22px;
+}
+
+.sgsp-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.sgsp-detail {
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--tint-primary);
+}
+
+.sgsp-detail.full {
+    grid-column: 1 / -1;
+}
+
+.sgsp-detail-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--color-gray);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.sgsp-detail-value {
+    display: block;
+    color: var(--color-primary-dark);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sgsp-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 22px;
+    border-top: 1px solid var(--color-border);
+}
+
+.sgsp-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--tint-primary);
+    background: var(--color-white);
+    color: var(--color-black);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sgsp-btn:hover {
+    background: var(--tint-primary);
+}
+
+.sgsp-btn.primary {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.sgsp-btn.primary:hover {
+    background: var(--color-primary);
+}
+
+/* ---------- SELECT DEL MODAL ---------- */
+
+.sgsp-status-select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    margin-top: 8px;
+    border: 1px solid var(--tint-primary);
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-black);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    outline: none;
+}
+
+.sgsp-status-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.10);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .tasks-toolbar {
+        align-items: stretch;
+    }
+
+    .search-box {
+        flex-basis: 100%;
+    }
+
+    .tasks-toolbar select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .panel-header {
+        padding: 18px;
+    }
+
+    #tasksTable th,
+    #tasksTable td {
+        padding: 13px 14px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .tasks-toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .tasks-toolbar select {
+        width: 100%;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .task-count {
+        align-self: flex-start;
+    }
+
+    .sgsp-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sgsp-detail.full {
+        grid-column: auto;
+    }
+
+    .sgsp-modal-overlay {
+        padding: 12px;
+    }
+
+    .sgsp-modal-body {
+        padding: 16px;
+    }
+
+    .sgsp-modal-header {
+        padding: 16px;
+    }
+
+    .sgsp-modal-footer {
+        padding: 12px 16px;
+    }
+}
+
+/* =========================================================
+   HEADER DEL SUPERVISOR
+   Título a la izquierda + notificaciones/usuario a la derecha
+   ========================================================= */
+
+.dashboard-header {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 30px;
+    margin-bottom: 28px;
+}
+
+/* Bloque izquierdo: título y descripción */
+.dashboard-header > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Título */
+.dashboard-header h1 {
+    margin: 0 0 4px;
+}
+
+/* Descripción */
+.dashboard-header p {
+    margin: 0;
+}
+
+/* =========================================================
+   ACCIONES DEL HEADER
+   ========================================================= */
+
+.header-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 18px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   CAMPANITA
+   ========================================================= */
+
+.notification-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    padding: 0;
+
+    border: 1px solid var(--tint-primary);
+    border-radius: 50%;
+
+    background: var(--color-white);
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+    box-shadow: 0 2px 8px rgba(31, 45, 61, 0.05);
+
+    transition: all 0.2s ease;
+}
+
+.notification-button:hover {
+    background: var(--tint-primary);
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   USUARIO DEL HEADER
+   ========================================================= */
+
+.header-user {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+/* Avatar */
+.header-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Nombre */
+.header-user strong {
+    display: block;
+    margin-bottom: 2px;
+
+    color: var(--color-black);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Rol */
+.header-user span {
+    display: block;
+
+    color: var(--color-gray);
+    font-size: 11px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .dashboard-header {
+        align-items: flex-start !important;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .header-user > div:last-child {
+        display: none;
+    }
+
+    .notification-button {
+        width: 42px;
+        height: 42px;
+    }
+
+    .header-avatar {
+        width: 38px;
+        height: 38px;
+    }
+}
+/* =========================================================
+   CERRAR SESIÓN (agregado: esta clase no tenía estilos)
+========================================================= */
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 12px;
+
+    color: var(--color-danger);
+
+    border-radius: var(--radius-sm, 8px);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+}
+
+.logout-button:hover {
+    background: var(--tint-danger);
+    color: var(--color-danger);
+}
