@@ -1,190 +1,94 @@
 import {
     dbHerramientas,
     dbProyectos,
-    generarSiguienteId
+    generarSiguienteNumero,
+    buscarPorId,
+    buscarIndicePorNumero,
+    obtenerNombre,
+    armarClave
 } from "./almacenMemoria";
+import { ESTADOS_HERRAMIENTA } from "../Utilidades/utilidades";
 
-/**
- * Valores permitidos para el estado de una herramienta.
- */
-export const ESTADOS_HERRAMIENTA = ["Disponible", "En uso", "En mantenimiento"];
-
-/**
- * Enriquecimiento interno de una herramienta con el nombre del proyecto
- * donde se encuentra.
- *
- * @param {Object} herramienta - Registro crudo de dbHerramientas.
- * @returns {Object} Herramienta formateada.
- */
-const formatearHerramienta = (herramienta) => {
-    const proyecto = dbProyectos.find((p) => p.id === herramienta.proyectoId);
-
+function formatearHerramienta(herramienta) {
     return {
         ...herramienta,
-        nombreProyecto: proyecto ? proyecto.nombre : "Sin proyecto"
+        clave: armarClave(herramienta.idProyecto, herramienta.numero),
+        nombreProyecto: obtenerNombre(dbProyectos, herramienta.idProyecto)
     };
-};
+}
 
-/**
- * Retorna todas las herramientas registradas.
- *
- * @returns {Array<Object>} Herramientas enriquecidas.
- */
-export const obtenerHerramientas = () => {
-    return dbHerramientas.map((herramienta) => formatearHerramienta(herramienta));
-};
+export function obtenerHerramientas() {
+    const lista = [];
+    for (let i = 0; i < dbHerramientas.length; i++) {
+        lista.push(formatearHerramienta(dbHerramientas[i]));
+    }
+    return lista;
+}
 
-/**
- * Retorna las herramientas que se encuentran en un proyecto específico.
- *
- * @param {string} proyectoId - ID del proyecto (ej. "pro_1").
- * @returns {Array<Object>} Herramientas del proyecto.
- */
-export const obtenerHerramientasPorProyecto = (proyectoId) => {
-    return dbHerramientas
-        .filter((h) => h.proyectoId === proyectoId)
-        .map((herramienta) => formatearHerramienta(herramienta));
-};
+export function crearHerramienta(datos) {
+    const nombre = datos.nombre ? String(datos.nombre).trim() : "";
 
-/**
- * Registra una nueva herramienta.
- *
- * Funcionamiento:
- * 1. Verifica que el nombre y el proyecto estén presentes.
- * 2. Verifica que el proyecto exista.
- * 3. Verifica que el estado sea válido (si no se envía, queda "Disponible").
- * 4. Crea la herramienta con un ID nuevo.
- *
- * @param {Object} datos - Objeto con { nombre, serial, descripcion, estado, proyectoId }.
- * @returns {Object} Resultado { exito, herramienta, mensaje }.
- */
-export const crearHerramienta = (datos) => {
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
-
-    if (!nombreLimpio || !datos.proyectoId) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El nombre y el proyecto son obligatorios."
-        };
+    if (!nombre || !datos.idProyecto || !datos.estado) {
+        return { exito: false, herramienta: null, mensaje: "Completa el nombre, el proyecto y el estado." };
     }
 
-    if (!dbProyectos.some((p) => p.id === datos.proyectoId)) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El proyecto indicado no existe."
-        };
+    if (!ESTADOS_HERRAMIENTA.includes(datos.estado)) {
+        return { exito: false, herramienta: null, mensaje: "El estado no es válido." };
     }
 
-    const estado = datos.estado || "Disponible";
-    if (!ESTADOS_HERRAMIENTA.includes(estado)) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El estado debe ser Disponible, En uso o En mantenimiento."
-        };
+    if (!buscarPorId(dbProyectos, datos.idProyecto)) {
+        return { exito: false, herramienta: null, mensaje: "El proyecto no existe." };
     }
 
-    const nuevaHerramienta = {
-        id: generarSiguienteId(dbHerramientas, "her"),
-        nombre: nombreLimpio,
-        serial: datos.serial ? datos.serial.trim() : "",
-        descripcion: datos.descripcion ? datos.descripcion.trim() : "",
-        estado: estado,
-        proyectoId: datos.proyectoId
+    const nueva = {
+        numero: generarSiguienteNumero(dbHerramientas, datos.idProyecto),
+        idProyecto: datos.idProyecto,
+        nombre: nombre,
+        serial: datos.serial ? String(datos.serial).trim() : "",
+        estado: datos.estado,
+        descripcion: datos.descripcion ? String(datos.descripcion).trim() : "",
+        icono: "🔧"
     };
 
-    dbHerramientas.push(nuevaHerramienta);
+    dbHerramientas.push(nueva);
 
-    return {
-        exito: true,
-        herramienta: formatearHerramienta(nuevaHerramienta),
-        mensaje: "Herramienta registrada correctamente."
-    };
-};
+    return { exito: true, herramienta: formatearHerramienta(nueva), mensaje: "Herramienta creada correctamente." };
+}
 
-/**
- * Actualiza los datos de una herramienta existente.
- *
- * @param {string} id - Identificador de la herramienta (ej. "her_1").
- * @param {Object} datos - Campos modificados.
- * @returns {Object} Resultado { exito, herramienta, mensaje }.
- */
-export const actualizarHerramienta = (id, datos) => {
-    const indice = dbHerramientas.findIndex((h) => h.id === id);
+export function actualizarHerramienta(idProyecto, numero, datos) {
+    const indice = buscarIndicePorNumero(dbHerramientas, idProyecto, numero);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "Herramienta no encontrada."
-        };
+        return { exito: false, herramienta: null, mensaje: "Herramienta no encontrada." };
     }
 
-    // Si se envía un nombre nuevo no puede quedar vacío
-    if (datos.nombre !== undefined && datos.nombre.trim() === "") {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El nombre no puede estar vacío."
-        };
-    }
-
-    // Si se envía un proyecto nuevo debe existir
-    if (datos.proyectoId !== undefined && !dbProyectos.some((p) => p.id === datos.proyectoId)) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El proyecto indicado no existe."
-        };
-    }
-
-    // Si se envía un estado nuevo debe ser válido
-    if (datos.estado !== undefined && !ESTADOS_HERRAMIENTA.includes(datos.estado)) {
-        return {
-            exito: false,
-            herramienta: null,
-            mensaje: "El estado debe ser Disponible, En uso o En mantenimiento."
-        };
+    const nombre = datos.nombre ? String(datos.nombre).trim() : "";
+    if (!nombre || !datos.idProyecto || !datos.estado) {
+        return { exito: false, herramienta: null, mensaje: "Completa el nombre, el proyecto y el estado." };
     }
 
     const actual = dbHerramientas[indice];
+    actual.nombre = nombre;
+    actual.serial = datos.serial ? String(datos.serial).trim() : "";
+    actual.estado = datos.estado;
+    actual.descripcion = datos.descripcion ? String(datos.descripcion).trim() : "";
 
-    dbHerramientas[indice] = {
-        ...actual,
-        nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
-        serial: datos.serial !== undefined ? datos.serial.trim() : actual.serial,
-        descripcion: datos.descripcion !== undefined ? datos.descripcion.trim() : actual.descripcion,
-        estado: datos.estado !== undefined ? datos.estado : actual.estado,
-        proyectoId: datos.proyectoId !== undefined ? datos.proyectoId : actual.proyectoId
-    };
+    if (datos.idProyecto !== actual.idProyecto) {
+        actual.numero = generarSiguienteNumero(dbHerramientas, datos.idProyecto);
+        actual.idProyecto = datos.idProyecto;
+    }
 
-    return {
-        exito: true,
-        herramienta: formatearHerramienta(dbHerramientas[indice]),
-        mensaje: "Herramienta actualizada correctamente."
-    };
-};
+    return { exito: true, herramienta: formatearHerramienta(actual), mensaje: "Herramienta actualizada correctamente." };
+}
 
-/**
- * Elimina una herramienta de la colección en memoria.
- *
- * @param {string} id - Identificador de la herramienta.
- * @returns {Object} Resultado { exito, mensaje }.
- */
-export const eliminarHerramienta = (id) => {
-    const indice = dbHerramientas.findIndex((h) => h.id === id);
+export function eliminarHerramienta(idProyecto, numero) {
+    const indice = buscarIndicePorNumero(dbHerramientas, idProyecto, numero);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            mensaje: "Herramienta no encontrada."
-        };
+        return { exito: false, mensaje: "Herramienta no encontrada." };
     }
 
     dbHerramientas.splice(indice, 1);
 
-    return {
-        exito: true,
-        mensaje: "Herramienta eliminada correctamente."
-    };
-};
+    return { exito: true, mensaje: "Herramienta eliminada correctamente." };
+}

@@ -1,162 +1,207 @@
 import {
     dbConsumibles,
-    dbUnidades,
-    dbProyectos,
     dbMovimientos,
-    generarSiguienteId,
-    extraerRegistros
+    dbProyectos,
+    dbUnidadesMedida,
+    generarSiguienteNumero,
+    buscarPorId,
+    buscarIndicePorNumero,
+    obtenerNombre,
+    armarClave
 } from "./almacenMemoria";
+import { crearMovimiento, buscarTipoMovimientoPorEfecto } from "./servicioMovimientos";
+import { obtenerFechaHoy } from "../Utilidades/utilidades";
 
-/**
- * Enriquecimiento interno de un consumible con el nombre de su unidad de medida
- * y del proyecto al que pertenece.
- *
- * @param {Object} consumible - Registro crudo de dbConsumibles.
- * @returns {Object} Consumible formateado.
- */
-const formatearConsumible = (consumible) => {
-    const unidad = dbUnidades.find((u) => u.id === consumible.unidadId);
-    const proyecto = dbProyectos.find((p) => p.id === consumible.proyectoId);
+export function calcularEstadoStock(cantidad) {
+    if (Number(cantidad) <= 0) {
+        return "Agotado";
+    }
+    return "Disponible";
+}
 
+function formatearConsumible(consumible) {
     return {
         ...consumible,
-        nombreUnidad: unidad ? unidad.nombre : "Sin unidad",
-        nombreProyecto: proyecto ? proyecto.nombre : "Sin proyecto"
+        clave: armarClave(consumible.idProyecto, consumible.numero),
+        nombreProyecto: obtenerNombre(dbProyectos, consumible.idProyecto),
+        nombreUnidad: obtenerNombre(dbUnidadesMedida, consumible.idUnidadMedida),
+        estadoStock: calcularEstadoStock(consumible.cantidad)
     };
-};
+}
 
-/**
- * Retorna la lista completa de consumibles registrados.
- *
- * @returns {Array<Object>} Consumibles enriquecidos.
- */
-export const obtenerConsumibles = () => {
-    return dbConsumibles.map((item) => formatearConsumible(item));
-};
+export function obtenerConsumibles() {
+    const lista = [];
+    for (let i = 0; i < dbConsumibles.length; i++) {
+        lista.push(formatearConsumible(dbConsumibles[i]));
+    }
+    return lista;
+}
 
-/**
- * Retorna los consumibles asignados a un proyecto específico.
- *
- * @param {string} proyectoId - ID del proyecto.
- * @returns {Array<Object>} Consumibles filtrados.
- */
-export const obtenerConsumiblesPorProyecto = (proyectoId) => {
-    return dbConsumibles
-        .filter((c) => c.proyectoId === proyectoId)
-        .map((item) => formatearConsumible(item));
-};
+export function obtenerConsumiblesPorProyecto(idProyecto) {
+    const lista = [];
+    for (let i = 0; i < dbConsumibles.length; i++) {
+        if (dbConsumibles[i].idProyecto === idProyecto) {
+            lista.push(formatearConsumible(dbConsumibles[i]));
+        }
+    }
+    return lista;
+}
 
-/**
- * Crea un nuevo consumible validando cantidad numérica no negativa.
- *
- * @param {Object} datos - Datos del consumible.
- * @returns {Object} Resultado { exito, consumible, mensaje }.
- */
-export const crearConsumible = (datos) => {
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
-    const cantidadNumerica = Number(datos.cantidad);
+export function obtenerConsumiblesDeProyectos(idsProyectos) {
+    const lista = [];
+    for (let i = 0; i < dbConsumibles.length; i++) {
+        if (idsProyectos.includes(dbConsumibles[i].idProyecto)) {
+            lista.push(formatearConsumible(dbConsumibles[i]));
+        }
+    }
+    return lista;
+}
 
-    if (!nombreLimpio || !datos.unidadId || !datos.proyectoId) {
-        return {
-            exito: false,
-            consumible: null,
-            mensaje: "El nombre, la unidad de medida y el proyecto son obligatorios."
-        };
+export function obtenerOpcionesConsumibles() {
+    const opciones = [];
+    for (let i = 0; i < dbConsumibles.length; i++) {
+        const c = dbConsumibles[i];
+        opciones.push({
+            id: armarClave(c.idProyecto, c.numero),
+            nombre: c.nombre + " (" + obtenerNombre(dbProyectos, c.idProyecto) + ")"
+        });
+    }
+    return opciones;
+}
+
+export function contarConsumiblesPorEstado(consumibles, estadoStock) {
+    let total = 0;
+    for (let i = 0; i < consumibles.length; i++) {
+        if (consumibles[i].estadoStock === estadoStock) {
+            total = total + 1;
+        }
+    }
+    return total;
+}
+
+export function crearConsumible(datos) {
+    const nombre = datos.nombre ? datos.nombre.trim() : "";
+    const cantidad = Number(datos.cantidad);
+
+    if (!nombre || !datos.idProyecto || datos.cantidad === "" || datos.cantidad === undefined || cantidad < 0 || !datos.idUnidadMedida) {
+        return { exito: false, consumible: null, mensaje: "Completa el material, el proyecto, una cantidad válida y la unidad de medida." };
     }
 
-    if (isNaN(cantidadNumerica) || cantidadNumerica < 0) {
-        return {
-            exito: false,
-            consumible: null,
-            mensaje: "La cantidad debe ser un número mayor o igual a cero."
-        };
+    if (!buscarPorId(dbProyectos, datos.idProyecto)) {
+        return { exito: false, consumible: null, mensaje: "El proyecto no existe." };
     }
 
-    const nuevoConsumible = {
-        id: generarSiguienteId(dbConsumibles, "con"),
-        nombre: nombreLimpio,
-        descripcion: datos.descripcion ? datos.descripcion.trim() : "",
-        cantidad: cantidadNumerica,
-        unidadId: datos.unidadId,
-        proyectoId: datos.proyectoId
+    const nuevo = {
+        numero: generarSiguienteNumero(dbConsumibles, datos.idProyecto),
+        idProyecto: datos.idProyecto,
+        nombre: nombre,
+        descripcion: datos.descripcion && datos.descripcion.trim() ? datos.descripcion.trim() : "Sin descripción",
+        categoria: datos.categoria && datos.categoria.trim() ? datos.categoria.trim() : "General",
+        cantidad: cantidad,
+        idUnidadMedida: datos.idUnidadMedida,
+        icono: "📦"
     };
 
-    dbConsumibles.push(nuevoConsumible);
+    dbConsumibles.push(nuevo);
 
-    return {
-        exito: true,
-        consumible: formatearConsumible(nuevoConsumible),
-        mensaje: "Consumible registrado correctamente."
-    };
-};
+    return { exito: true, consumible: formatearConsumible(nuevo), mensaje: "Material creado correctamente." };
+}
 
-/**
- * Actualiza los datos o la cantidad disponible de un consumible.
- *
- * @param {string} id - Identificador del consumible (ej. "con_1").
- * @param {Object} datos - Campos modificados.
- * @returns {Object} Resultado { exito, consumible, mensaje }.
- */
-export const actualizarConsumible = (id, datos) => {
-    const indice = dbConsumibles.findIndex((c) => c.id === id);
+export function actualizarConsumible(idProyecto, numero, datos) {
+    const indice = buscarIndicePorNumero(dbConsumibles, idProyecto, numero);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            consumible: null,
-            mensaje: "Consumible no encontrado."
-        };
+        return { exito: false, consumible: null, mensaje: "Material no encontrado." };
     }
 
     const actual = dbConsumibles[indice];
-    const nuevaCantidad = datos.cantidad !== undefined ? Number(datos.cantidad) : actual.cantidad;
 
-    if (isNaN(nuevaCantidad) || nuevaCantidad < 0) {
-        return {
-            exito: false,
-            consumible: null,
-            mensaje: "La cantidad debe ser un número mayor o igual a cero."
-        };
+    if (datos.nombre !== undefined) {
+        if (!datos.nombre.trim()) {
+            return { exito: false, consumible: null, mensaje: "El nombre del material es obligatorio." };
+        }
+        actual.nombre = datos.nombre.trim();
+    }
+    if (datos.cantidad !== undefined) {
+        if (Number(datos.cantidad) < 0) {
+            return { exito: false, consumible: null, mensaje: "La cantidad no puede ser negativa." };
+        }
+        actual.cantidad = Number(datos.cantidad);
+    }
+    if (datos.descripcion !== undefined) {
+        actual.descripcion = datos.descripcion.trim() ? datos.descripcion.trim() : "Sin descripción";
+    }
+    if (datos.categoria !== undefined && datos.categoria.trim()) {
+        actual.categoria = datos.categoria.trim();
+    }
+    if (datos.idUnidadMedida !== undefined) {
+        actual.idUnidadMedida = datos.idUnidadMedida;
     }
 
-    dbConsumibles[indice] = {
-        ...actual,
-        nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
-        descripcion: datos.descripcion !== undefined ? datos.descripcion.trim() : actual.descripcion,
-        cantidad: nuevaCantidad,
-        unidadId: datos.unidadId !== undefined ? datos.unidadId : actual.unidadId,
-        proyectoId: datos.proyectoId !== undefined ? datos.proyectoId : actual.proyectoId
-    };
+    if (datos.idProyecto !== undefined && datos.idProyecto !== actual.idProyecto) {
+        const idAnterior = actual.idProyecto;
+        const numeroAnterior = actual.numero;
+        const numeroNuevo = generarSiguienteNumero(dbConsumibles, datos.idProyecto);
 
-    return {
-        exito: true,
-        consumible: formatearConsumible(dbConsumibles[indice]),
-        mensaje: "Consumible actualizado correctamente."
-    };
-};
+        for (let i = 0; i < dbMovimientos.length; i++) {
+            if (dbMovimientos[i].idProyecto === idAnterior && dbMovimientos[i].numeroConsumible === numeroAnterior) {
+                dbMovimientos[i].numero = generarSiguienteNumero(dbMovimientos, datos.idProyecto);
+                dbMovimientos[i].idProyecto = datos.idProyecto;
+                dbMovimientos[i].numeroConsumible = numeroNuevo;
+            }
+        }
 
-/**
- * Elimina un consumible de la colección en memoria junto con todos sus movimientos
- * (entradas y salidas), porque un movimiento no tiene sentido sin su consumible.
- *
- * @param {string} id - Identificador del consumible.
- * @returns {Object} Resultado { exito, mensaje }.
- */
-export const eliminarConsumible = (id) => {
-    const indice = dbConsumibles.findIndex((c) => c.id === id);
+        actual.numero = numeroNuevo;
+        actual.idProyecto = datos.idProyecto;
+    }
+
+    return { exito: true, consumible: formatearConsumible(actual), mensaje: "Material actualizado correctamente." };
+}
+
+export function eliminarConsumible(idProyecto, numero) {
+    const indice = buscarIndicePorNumero(dbConsumibles, idProyecto, numero);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            mensaje: "Consumible no encontrado."
-        };
+        return { exito: false, mensaje: "Material no encontrado." };
     }
 
-    // Se eliminan también los movimientos de este consumible
-    extraerRegistros(dbMovimientos, (m) => m.consumibleId === id);
+    for (let i = dbMovimientos.length - 1; i >= 0; i--) {
+        if (dbMovimientos[i].idProyecto === idProyecto && dbMovimientos[i].numeroConsumible === numero) {
+            dbMovimientos.splice(i, 1);
+        }
+    }
 
     dbConsumibles.splice(indice, 1);
 
-    return {
-        exito: true,
-        mensaje: "Consumible eliminado correctamente."
-    };
-};
+    return { exito: true, mensaje: "Material eliminado correctamente." };
+}
+
+export function registrarUsoConsumible(idProyecto, numero, cantidadUsada, nombreUsuario) {
+    const indice = buscarIndicePorNumero(dbConsumibles, idProyecto, numero);
+
+    if (indice === -1) {
+        return { exito: false, mensaje: "Material no encontrado." };
+    }
+
+    const consumible = dbConsumibles[indice];
+    const cantidad = Number(cantidadUsada);
+
+    if (!Number.isFinite(cantidad) || cantidad <= 0 || cantidad > consumible.cantidad) {
+        return { exito: false, mensaje: "Escribe una cantidad válida que no supere lo disponible." };
+    }
+
+    const tipoSalida = buscarTipoMovimientoPorEfecto("Resta");
+
+    if (tipoSalida) {
+        return crearMovimiento({
+            claveConsumible: armarClave(idProyecto, numero),
+            idTipoMovimiento: tipoSalida.id,
+            cantidad: cantidad,
+            fecha: obtenerFechaHoy(),
+            observacion: "Uso registrado por " + nombreUsuario
+        });
+    }
+
+    consumible.cantidad = consumible.cantidad - cantidad;
+    return { exito: true, mensaje: "Uso registrado correctamente." };
+}
