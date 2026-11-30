@@ -2,273 +2,320 @@ import {
     dbProyectos,
     dbClientes,
     dbUsuarios,
-    dbEstadoProyectos,
-    dbTareas,
+    dbEstadosProyecto,
     dbAsignaciones,
-    dbConsumibles,
-    dbMovimientos,
-    dbHerramientas,
+    dbTareas,
     dbIncidencias,
-    dbPapelera,
+    dbConsumibles,
+    dbHerramientas,
+    dbMovimientos,
     generarSiguienteId,
-    extraerRegistros,
-    obtenerFechaHoy
+    buscarPorId,
+    buscarIndicePorId,
+    obtenerNombre,
+    esEstadoTareaCompletada
 } from "./almacenMemoria";
+import { estaAsignado } from "./servicioAsignaciones";
 
-/**
- * Calcula el porcentaje de avance de un proyecto según sus tareas completadas.
- * El avance NO se guarda en el proyecto: se calcula cada vez que se consulta,
- * así siempre está al día cuando se crea, edita o elimina una tarea.
- *
- * Funcionamiento:
- * 1. Toma las tareas del proyecto.
- * 2. Si no tiene tareas, el avance es 0.
- * 3. Cuenta las tareas Completadas ("EstTar_1") y calcula (completadas / total) * 100 redondeado.
- *    Ejemplo: 10 tareas y 6 completadas = 60.
- *
- * @param {string} proyectoId - ID del proyecto (ej. "pro_1").
- * @returns {number} Porcentaje de avance entre 0 y 100.
- */
-const calcularAvance = (proyectoId) => {
-    const tareas = dbTareas.filter((t) => t.proyectoId === proyectoId);
-
-    if (tareas.length === 0) {
-        return 0;
-    }
-
-    const completadas = tareas.filter((t) => t.estadoId === "EstTar_1").length;
-
-    return Math.round((completadas / tareas.length) * 100);
-};
-
-/**
- * Enriquecimiento interno de un proyecto con los nombres legibles
- * de su cliente, supervisor y estado actual, y con su porcentaje de avance
- * (calculado con las tareas completadas).
- *
- * @param {Object} proyecto - Registro crudo de dbProyectos.
- * @returns {Object} Proyecto formateado para tablas y tarjetas.
- */
-const formatearProyecto = (proyecto) => {
-    const cliente = dbClientes.find((c) => c.id === proyecto.clienteId);
-    const supervisor = dbUsuarios.find((u) => u.id === proyecto.supervisorId);
-    const estado = dbEstadoProyectos.find((est) => est.id === proyecto.estadoId);
-
+function formatearProyecto(proyecto) {
     return {
         ...proyecto,
-        nombreCliente: cliente ? cliente.nombre : "Sin cliente",
-        nombreSupervisor: supervisor ? supervisor.nombre : "Sin supervisor",
-        nombreEstado: estado ? estado.nombre : "Sin estado",
-        avance: calcularAvance(proyecto.id)
+        nombreCliente: obtenerNombre(dbClientes, proyecto.idCliente),
+        nombreSupervisor: obtenerNombre(dbUsuarios, proyecto.idSupervisor),
+        nombreEstado: obtenerNombre(dbEstadosProyecto, proyecto.idEstadoProyecto)
     };
-};
+}
 
-/**
- * Retorna la lista completa de proyectos registrados.
- *
- * @returns {Array<Object>} Proyectos enriquecidos.
- */
-export const obtenerProyectos = () => {
-    return dbProyectos.map((proyecto) => formatearProyecto(proyecto));
-};
+function faltanDatosObligatorios(datos) {
+    const nombre = datos.nombre ? datos.nombre.trim() : "";
+    return !nombre || !datos.idSupervisor || !datos.idEstadoProyecto || !datos.idCliente || !datos.fechaInicio || !datos.fechaFin;
+}
 
-/**
- * Retorna los proyectos asignados a un supervisor específico.
- *
- * @param {string} supervisorId - ID del usuario supervisor (ej. "Usr_2").
- * @returns {Array<Object>} Proyectos filtrados y enriquecidos.
- */
-export const obtenerProyectosPorSupervisor = (supervisorId) => {
-    return dbProyectos
-        .filter((p) => p.supervisorId === supervisorId)
-        .map((proyecto) => formatearProyecto(proyecto));
-};
+export function obtenerProyectos() {
+    const lista = [];
+    for (let i = 0; i < dbProyectos.length; i++) {
+        lista.push(formatearProyecto(dbProyectos[i]));
+    }
+    return lista;
+}
 
-/**
- * Retorna un proyecto por su identificador, enriquecido (cliente, supervisor, estado y avance).
- *
- * @param {string} id - Identificador del proyecto (ej. "pro_1").
- * @returns {Object|null} Proyecto formateado o null si no existe.
- */
-export const obtenerProyectoPorId = (id) => {
-    const proyecto = dbProyectos.find((p) => p.id === id);
+export function obtenerProyectoPorId(id) {
+    const proyecto = buscarPorId(dbProyectos, id);
+    if (!proyecto) {
+        return null;
+    }
+    return formatearProyecto(proyecto);
+}
 
-    return proyecto ? formatearProyecto(proyecto) : null;
-};
+export function puedeVerProyecto(rol, idUsuario, idProyecto) {
+    const proyecto = buscarPorId(dbProyectos, idProyecto);
 
-/**
- * Retorna los proyectos que un usuario puede ver según su rol:
- * - Administrador ("Rol_1"): todos los proyectos.
- * - Supervisor ("Rol_2"): los proyectos que tiene a su cargo y aquellos en los que está asignado como personal.
- * - Empleado ("Rol_3"): solo los proyectos en los que está asignado.
- *
- * Funcionamiento:
- * 1. Busca el usuario; si no existe retorna una lista vacía.
- * 2. Según su rol filtra dbProyectos (usando dbAsignaciones para saber dónde está asignado).
- * 3. Retorna los proyectos enriquecidos.
- *
- * @param {string} usuarioId - ID del usuario (ej. "Usr_2").
- * @returns {Array<Object>} Proyectos visibles para ese usuario.
- */
-export const obtenerProyectosVisiblesPara = (usuarioId) => {
-    const usuario = dbUsuarios.find((u) => u.id === usuarioId);
-
-    if (!usuario) {
-        return [];
+    if (!proyecto) {
+        return false;
     }
 
-    // IDs de los proyectos en los que el usuario está asignado como personal
-    const idsAsignados = dbAsignaciones
-        .filter((a) => a.usuarioId === usuarioId)
-        .map((a) => a.proyectoId);
-
-    let visibles = [];
-
-    if (usuario.rolId === "Rol_1") {
-        visibles = dbProyectos;
-    } else if (usuario.rolId === "Rol_2") {
-        visibles = dbProyectos.filter(
-            (p) => p.supervisorId === usuarioId || idsAsignados.includes(p.id)
-        );
-    } else {
-        visibles = dbProyectos.filter((p) => idsAsignados.includes(p.id));
+    if (rol === "Administrador") {
+        return true;
     }
 
-    return visibles.map((proyecto) => formatearProyecto(proyecto));
-};
+    const asignado = estaAsignado(idUsuario, idProyecto);
 
-/**
- * Crea un nuevo proyecto en memoria.
- *
- * @param {Object} datos - Datos del proyecto a registrar.
- * @returns {Object} Resultado { exito, proyecto, mensaje }.
- */
-export const crearProyecto = (datos) => {
-    const nombreLimpio = datos.nombre ? datos.nombre.trim() : "";
-
-    if (!nombreLimpio || !datos.clienteId || !datos.supervisorId) {
-        return {
-            exito: false,
-            proyecto: null,
-            mensaje: "El nombre del proyecto, el cliente y el supervisor son obligatorios."
-        };
+    if (rol === "Supervisor") {
+        return proyecto.idSupervisor === idUsuario || asignado;
     }
 
-    const nuevoProyecto = {
+    return asignado;
+}
+
+export function obtenerProyectosVisibles(rol, idUsuario) {
+    const lista = [];
+    for (let i = 0; i < dbProyectos.length; i++) {
+        if (puedeVerProyecto(rol, idUsuario, dbProyectos[i].id)) {
+            lista.push(formatearProyecto(dbProyectos[i]));
+        }
+    }
+    return lista;
+}
+
+export function obtenerIdsProyectosVisibles(rol, idUsuario) {
+    const ids = [];
+    for (let i = 0; i < dbProyectos.length; i++) {
+        if (puedeVerProyecto(rol, idUsuario, dbProyectos[i].id)) {
+            ids.push(dbProyectos[i].id);
+        }
+    }
+    return ids;
+}
+
+export function contarProyectosPorEstado(proyectos, nombreEstado) {
+    let total = 0;
+    for (let i = 0; i < proyectos.length; i++) {
+        if (proyectos[i].nombreEstado === nombreEstado) {
+            total = total + 1;
+        }
+    }
+    return total;
+}
+
+export function crearProyecto(datos) {
+    if (faltanDatosObligatorios(datos)) {
+        return { exito: false, proyecto: null, mensaje: "Por favor, completa todos los campos obligatorios." };
+    }
+
+    const nuevo = {
         id: generarSiguienteId(dbProyectos, "pro"),
-        nombre: nombreLimpio,
-        descripcion: datos.descripcion ? datos.descripcion.trim() : "",
-        fechaInicio: datos.fechaInicio || "",
-        fechaFinEstimada: datos.fechaFinEstimada || "",
-        clienteId: datos.clienteId,
-        supervisorId: datos.supervisorId,
-        estadoId: datos.estadoId || "EstPro_2"
+        nombre: datos.nombre.trim(),
+        descripcion: datos.descripcion && datos.descripcion.trim() ? datos.descripcion.trim() : "Sin descripción",
+        idSupervisor: datos.idSupervisor,
+        idEstadoProyecto: datos.idEstadoProyecto,
+        idCliente: datos.idCliente,
+        fechaInicio: datos.fechaInicio,
+        fechaFin: datos.fechaFin,
+        avance: 0
     };
 
-    dbProyectos.push(nuevoProyecto);
+    dbProyectos.push(nuevo);
 
-    return {
-        exito: true,
-        proyecto: formatearProyecto(nuevoProyecto),
-        mensaje: "Proyecto creado correctamente."
-    };
-};
+    return { exito: true, proyecto: formatearProyecto(nuevo), mensaje: "Proyecto registrado correctamente." };
+}
 
-/**
- * Actualiza la información de un proyecto existente.
- *
- * @param {string} id - Identificador del proyecto (ej. "pro_1").
- * @param {Object} datos - Campos modificados.
- * @returns {Object} Resultado { exito, proyecto, mensaje }.
- */
-export const actualizarProyecto = (id, datos) => {
-    const indice = dbProyectos.findIndex((p) => p.id === id);
+export function actualizarProyecto(id, datos) {
+    const indice = buscarIndicePorId(dbProyectos, id);
+
     if (indice === -1) {
-        return {
-            exito: false,
-            proyecto: null,
-            mensaje: "Proyecto no encontrado."
-        };
+        return { exito: false, proyecto: null, mensaje: "Proyecto no encontrado." };
+    }
+
+    if (faltanDatosObligatorios(datos)) {
+        return { exito: false, proyecto: null, mensaje: "Por favor, completa todos los campos obligatorios." };
     }
 
     const actual = dbProyectos[indice];
+    actual.nombre = datos.nombre.trim();
+    actual.descripcion = datos.descripcion && datos.descripcion.trim() ? datos.descripcion.trim() : "Sin descripción";
+    actual.idSupervisor = datos.idSupervisor;
+    actual.idEstadoProyecto = datos.idEstadoProyecto;
+    actual.idCliente = datos.idCliente;
+    actual.fechaInicio = datos.fechaInicio;
+    actual.fechaFin = datos.fechaFin;
 
-    dbProyectos[indice] = {
-        ...actual,
-        nombre: datos.nombre !== undefined ? datos.nombre.trim() : actual.nombre,
-        descripcion: datos.descripcion !== undefined ? datos.descripcion.trim() : actual.descripcion,
-        fechaInicio: datos.fechaInicio !== undefined ? datos.fechaInicio : actual.fechaInicio,
-        fechaFinEstimada: datos.fechaFinEstimada !== undefined ? datos.fechaFinEstimada : actual.fechaFinEstimada,
-        clienteId: datos.clienteId !== undefined ? datos.clienteId : actual.clienteId,
-        supervisorId: datos.supervisorId !== undefined ? datos.supervisorId : actual.supervisorId,
-        estadoId: datos.estadoId !== undefined ? datos.estadoId : actual.estadoId
-    };
+    return { exito: true, proyecto: formatearProyecto(actual), mensaje: "Proyecto actualizado correctamente." };
+}
 
-    return {
-        exito: true,
-        proyecto: formatearProyecto(dbProyectos[indice]),
-        mensaje: "Proyecto actualizado correctamente."
-    };
-};
+export function cambiarEstadoProyecto(id, idEstadoProyecto) {
+    const proyecto = buscarPorId(dbProyectos, id);
 
-/**
- * Elimina un proyecto enviándolo a la papelera (no se pierde nada).
- * Todo lo que depende del proyecto sale de sus listas y se guarda junto con él en una entrada
- * de la papelera: personal asignado, tareas, consumibles (con sus movimientos), herramientas e incidencias.
- * Desde servicioPapelera.js el Administrador puede restaurarlo o eliminarlo definitivamente.
- *
- * Funcionamiento:
- * 1. Busca el proyecto; si no existe retorna el error.
- * 2. Saca de sus listas los registros que dependen del proyecto (extraerRegistros).
- *    Los movimientos se sacan por los consumibles del proyecto.
- * 3. Quita el proyecto de dbProyectos.
- * 4. Crea la entrada de la papelera con el proyecto, los registros sacados y la fecha de hoy.
- *
- * @param {string} id - Identificador del proyecto.
- * @returns {Object} Resultado { exito, papeleraId, mensaje }.
- */
-export const eliminarProyecto = (id) => {
-    const indice = dbProyectos.findIndex((p) => p.id === id);
-    if (indice === -1) {
-        return {
-            exito: false,
-            papeleraId: null,
-            mensaje: "Proyecto no encontrado."
-        };
+    if (!proyecto) {
+        return { exito: false, mensaje: "Proyecto no encontrado." };
     }
 
-    const proyecto = dbProyectos[indice];
+    proyecto.idEstadoProyecto = idEstadoProyecto;
 
-    // Se sacan de sus listas todos los registros que dependen del proyecto
-    const asignaciones = extraerRegistros(dbAsignaciones, (a) => a.proyectoId === id);
-    const tareas = extraerRegistros(dbTareas, (t) => t.proyectoId === id);
-    const consumibles = extraerRegistros(dbConsumibles, (c) => c.proyectoId === id);
-    const idsConsumibles = consumibles.map((c) => c.id);
-    const movimientos = extraerRegistros(dbMovimientos, (m) => idsConsumibles.includes(m.consumibleId));
-    const herramientas = extraerRegistros(dbHerramientas, (h) => h.proyectoId === id);
-    const incidencias = extraerRegistros(dbIncidencias, (inc) => inc.proyectoId === id);
+    return { exito: true, mensaje: "Estado actualizado correctamente." };
+}
 
-    // Se quita el proyecto de la lista de proyectos activos
+export function cambiarAvanceProyecto(id, avance) {
+    const proyecto = buscarPorId(dbProyectos, id);
+
+    if (!proyecto) {
+        return { exito: false, mensaje: "Proyecto no encontrado." };
+    }
+
+    let valor = Number(avance);
+    if (valor < 0) {
+        valor = 0;
+    }
+    if (valor > 100) {
+        valor = 100;
+    }
+    proyecto.avance = valor;
+
+    return { exito: true, mensaje: "Avance actualizado correctamente." };
+}
+
+export function recalcularAvanceProyecto(idProyecto) {
+    const proyecto = buscarPorId(dbProyectos, idProyecto);
+
+    if (!proyecto) {
+        return;
+    }
+
+    let total = 0;
+    let hechas = 0;
+
+    for (let i = 0; i < dbTareas.length; i++) {
+        if (dbTareas[i].idProyecto === idProyecto) {
+            total = total + 1;
+            if (esEstadoTareaCompletada(dbTareas[i].idEstadoTarea)) {
+                hechas = hechas + 1;
+            }
+        }
+    }
+
+    if (total > 0) {
+        proyecto.avance = Math.round((hechas / total) * 100);
+    }
+}
+
+export function eliminarProyecto(id) {
+    const indice = buscarIndicePorId(dbProyectos, id);
+
+    if (indice === -1) {
+        return { exito: false, mensaje: "Proyecto no encontrado." };
+    }
+
+    for (let i = dbAsignaciones.length - 1; i >= 0; i--) {
+        if (dbAsignaciones[i].idProyecto === id) {
+            dbAsignaciones.splice(i, 1);
+        }
+    }
+    for (let i = dbTareas.length - 1; i >= 0; i--) {
+        if (dbTareas[i].idProyecto === id) {
+            dbTareas.splice(i, 1);
+        }
+    }
+    for (let i = dbIncidencias.length - 1; i >= 0; i--) {
+        if (dbIncidencias[i].idProyecto === id) {
+            dbIncidencias.splice(i, 1);
+        }
+    }
+    for (let i = dbMovimientos.length - 1; i >= 0; i--) {
+        if (dbMovimientos[i].idProyecto === id) {
+            dbMovimientos.splice(i, 1);
+        }
+    }
+    for (let i = dbConsumibles.length - 1; i >= 0; i--) {
+        if (dbConsumibles[i].idProyecto === id) {
+            dbConsumibles.splice(i, 1);
+        }
+    }
+    for (let i = dbHerramientas.length - 1; i >= 0; i--) {
+        if (dbHerramientas[i].idProyecto === id) {
+            dbHerramientas.splice(i, 1);
+        }
+    }
+
     dbProyectos.splice(indice, 1);
 
-    // Se guarda todo junto en una nueva entrada de la papelera
-    const entrada = {
-        id: generarSiguienteId(dbPapelera, "pap"),
-        fechaEliminacion: obtenerFechaHoy(),
-        proyecto: proyecto,
-        asignaciones: asignaciones,
-        tareas: tareas,
-        consumibles: consumibles,
-        movimientos: movimientos,
-        herramientas: herramientas,
-        incidencias: incidencias
-    };
+    return { exito: true, mensaje: "Proyecto eliminado correctamente." };
+}
 
-    dbPapelera.push(entrada);
+export function obtenerAvances(rol, idUsuario) {
+    const proyectos = obtenerProyectosVisibles(rol, idUsuario);
+    let suma = 0;
+    let completados = 0;
 
-    return {
-        exito: true,
-        papeleraId: entrada.id,
-        mensaje: "Proyecto enviado a la papelera."
-    };
-};
+    for (let i = 0; i < proyectos.length; i++) {
+        let total = 0;
+        let hechas = 0;
+
+        for (let j = 0; j < dbTareas.length; j++) {
+            if (dbTareas[j].idProyecto === proyectos[i].id) {
+                total = total + 1;
+                if (esEstadoTareaCompletada(dbTareas[j].idEstadoTarea)) {
+                    hechas = hechas + 1;
+                }
+            }
+        }
+
+        proyectos[i].totalTareas = total;
+        proyectos[i].tareasHechas = hechas;
+        suma = suma + proyectos[i].avance;
+
+        if (proyectos[i].avance === 100) {
+            completados = completados + 1;
+        }
+    }
+
+    let promedio = 0;
+    if (proyectos.length > 0) {
+        promedio = Math.round(suma / proyectos.length);
+    }
+
+    return { proyectos: proyectos, promedio: promedio, completados: completados };
+}
+
+export function calcularLineaDeTiempo(proyectos) {
+    const DIA_MS = 86400000;
+
+    if (proyectos.length === 0) {
+        return { meses: [], barras: [] };
+    }
+
+    let minimo = new Date(proyectos[0].fechaInicio).getTime();
+    let maximo = new Date(proyectos[0].fechaFin).getTime();
+
+    for (let i = 1; i < proyectos.length; i++) {
+        const inicio = new Date(proyectos[i].fechaInicio).getTime();
+        const fin = new Date(proyectos[i].fechaFin).getTime();
+        if (inicio < minimo) {
+            minimo = inicio;
+        }
+        if (fin > maximo) {
+            maximo = fin;
+        }
+    }
+
+    const total = Math.max(maximo - minimo, DIA_MS);
+
+    const meses = [];
+    const cursor = new Date(minimo);
+    cursor.setDate(1);
+    while (cursor.getTime() <= maximo) {
+        meses.push(cursor.toLocaleDateString("es-CO", { month: "short", year: "2-digit" }));
+        cursor.setMonth(cursor.getMonth() + 1);
+    }
+
+    const barras = [];
+    for (let i = 0; i < proyectos.length; i++) {
+        const inicio = new Date(proyectos[i].fechaInicio).getTime();
+        const fin = new Date(proyectos[i].fechaFin).getTime();
+        barras.push({
+            proyecto: proyectos[i],
+            izquierda: ((inicio - minimo) / total) * 100,
+            ancho: ((fin - inicio) / total) * 100
+        });
+    }
+
+    return { meses: meses, barras: barras };
+}
