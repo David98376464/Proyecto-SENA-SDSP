@@ -14,3 +14,6 @@ const CONFIG = {
 export default function Especialidades({ sinEncabezado, arriba }) {
   return <CatalogoCrud config={CONFIG} sinEncabezado={sinEncabezado} arriba={arriba} />
 }
+
+
+

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import Encabezado from '../../Componentes/ui/encabezado'
 import { claseEstado } from '../../Utilidades/utilidades'
-import { obtenerResumenAdmin } from '../../Servicios/servicioDashboard'
+import { obtenerResumenAdmin } from "../../Servicios/serviciosDashboard";
 
 export default function DashboardAdmin() {
   const navegar = useNavigate()
