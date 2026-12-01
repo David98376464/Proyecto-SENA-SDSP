@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { usarApp } from '../../Contexto/appContext'
 import Encabezado from '../../Componentes/ui/encabezado'
-import { obtenerResumenSupervisor } from '../../Servicios/servicioDashboard'
+import { obtenerResumenSupervisor } from "../../Servicios/serviciosDashboard";
 
 const CLASE_ESTADO = { 'En progreso': 'status-progress', Completado: 'status-completed', Pendiente: 'status-warning' }
 

@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import RutaProtegida from '../Componentes/Proteccion/rutaProtegida'
 import DisenoPrincipal from '../Layouts/disenoPrincipal'
-import DisenoProyecto from '../Layouts/disenoProyecto'
+import DisenoProyecto from '../Layouts/diseñoProyecto'npm install xlsx
 import Login from '../Paginas/Autenticacion/Login'
 import Dashboard from '../Paginas/Dashboard/dashboard'
 import Proyectos from '../Paginas/Proyectos/proyectos'

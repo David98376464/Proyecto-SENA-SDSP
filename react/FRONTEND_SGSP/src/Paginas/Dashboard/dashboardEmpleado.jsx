@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { usarApp } from '../../Contexto/appContext'
 import Encabezado from '../../Componentes/ui/encabezado'
 import { fechaCorta } from '../../Utilidades/utilidades'
-import { obtenerResumenEmpleado } from '../../Servicios/servicioDashboard'
+import { obtenerResumenEmpleado } from "../../Servicios/serviciosDashboard";
 
 export default function DashboardEmpleado() {
   const navegar = useNavigate()
